@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --color-bell: var(--bell);
+  --color-door: var(--door);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: color-mix(in srgb, var(--primary) 10%, var(--card));
+  --color-line: color-mix(in srgb, var(--primary) 26%, var(--card));
+  --color-muted: color-mix(in srgb, var(--ink) 78%, var(--card));
+  --radius-card: var(--radius);
+  --radius-control: calc(var(--radius) * .6);
+  --font-heading: var(--heading-font);
+  --font-sans: var(--body-font);
+}
+
+body { background-color: var(--background); color: var(--ink); font-family: var(--body-font), system-ui, sans-serif; min-height: 100dvh; }
+h1, h2, h3, .font-heading { font-family: var(--heading-font), system-ui, sans-serif; line-height: 1.15; font-weight: 700; text-wrap: balance; }
+button, [role="button"], summary, label:has(input[type="checkbox"]), label:has(input[type="radio"]) { cursor: pointer; }
+:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--bell); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+
+[data-pattern="clouds"] body {
+  background-image: radial-gradient(ellipse 60% 100% at 50% 100%, #fff9 0 70%, transparent 71%), radial-gradient(ellipse 40% 80% at 15% 100%, #fff9 0 70%, transparent 71%), radial-gradient(ellipse 45% 75% at 88% 100%, #fff9 0 70%, transparent 71%);
+  background-size: 100% 180px; background-repeat: no-repeat; background-position: bottom; background-attachment: fixed;
+}
+/* Screen-tone, the printed dot texture of animation cels. */
+[data-pattern="screentone"] body { background-image: radial-gradient(#ffffff2e 1.1px, transparent 1.6px); background-size: 7px 7px; }
+[data-pattern="dots"] body { background-image: radial-gradient(color-mix(in srgb, var(--primary) 22%, transparent) 2px, transparent 2.5px); background-size: 26px 26px; }
+[data-pattern="bells"] body { background-image: radial-gradient(circle at 50% 50%, var(--bell) 0 5px, transparent 5.5px), linear-gradient(transparent 49%, color-mix(in srgb, var(--accent) 35%, transparent) 49% 51%, transparent 51%); background-size: 90px 90px; }
+
+/* Storyboard paper: periwinkle sheet, faint ruled panel lines, a scene number in the corner. White text on it is 4.5:1. */
+.storyboard { background-color: #5D72C2; color: #fff; border-radius: var(--radius); position: relative; overflow: hidden;
+  background-image: linear-gradient(#ffffff14 1px, transparent 1px), linear-gradient(90deg, #ffffff14 1px, transparent 1px); background-size: 28px 28px; }
+.storyboard[data-scene]::after { content: attr(data-scene); position: absolute; top: 12px; right: 16px; font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #ffffffcc; }
+
+/* A film-strip edge: sprocket holes along the top of the live mission. */
+.filmstrip { position: relative; }
+.filmstrip::after { content: ""; position: absolute; left: 24px; right: 24px; top: 14px; height: 10px; border-radius: 3px; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, var(--background) 0 3.5px, transparent 4px) 0 0 / 18px 10px repeat-x, var(--ink); opacity: .9; }
+
+/* Index tabs, like the coloured labels on a studio binder. Each colour carries its own AA text colour. */
+.tab-red { --tab: #E60000; --tab-ink: #fff; } .tab-orange { --tab: #F39800; --tab-ink: #0F2A3F; } .tab-teal { --tab: #1C7F98; --tab-ink: #fff; } .tab-pink { --tab: #F06D8C; --tab-ink: #0F2A3F; }
+.index-tab { background: var(--tab); color: var(--tab-ink); border-radius: 10px 10px 0 0; padding-top: 6px; transition: padding-top .15s ease-out; }
+.index-tab:hover, .index-tab[aria-current] { padding-top: 12px; }
+.index-tab[aria-current] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.index-strip { box-shadow: inset 0 4px 0 var(--tab); }
+.index-strip[aria-current] { box-shadow: inset 0 6px 0 var(--tab); background: color-mix(in srgb, var(--tab) 14%, var(--card)); }
+
+/* The pocket: a straight hem on top, a deep round bottom. The one shape the whole site hangs on. */
+.pocket { background: var(--card); border: 3px solid var(--primary); border-radius: 14px 14px min(120px, 22vw) min(120px, 22vw); position: relative; }
+.pocket::before { content: ""; position: absolute; inset: 7px; border: 2px dashed color-mix(in srgb, var(--primary) 45%, transparent); border-radius: 8px 8px min(112px, 21vw) min(112px, 21vw); pointer-events: none; }
+
+.prose-mp :is(p, ul, ol, pre) { margin-block: .6em; }
+.prose-mp ul { list-style: disc; padding-left: 1.3em; }
+.prose-mp ol { list-style: decimal; padding-left: 1.5em; }
+.prose-mp li { margin-block: .25em; }
+.prose-mp a { text-decoration: underline; color: var(--primary); overflow-wrap: anywhere; }
+.prose-mp :not(pre) > code { background: var(--color-soft); padding: .1em .35em; border-radius: 6px; font-size: .92em; overflow-wrap: anywhere; }
+.prose-mp h2, .prose-mp h3 { margin-top: 1em; font-size: 1.15em; }
+
+@keyframes from-pocket { 0% { transform: translateY(70px) scale(.6); opacity: 0 } 65% { transform: translateY(-8px) scale(1.02); opacity: 1 } 100% { transform: none } }
+@keyframes spring-up { 0% { transform: translateY(110%) } 70% { transform: translateY(-2%) } 100% { transform: none } }
+@keyframes ring { 0%, 100% { transform: rotate(0) } 20%, 60% { transform: rotate(14deg) } 40%, 80% { transform: rotate(-14deg) } }
+@keyframes confetti { to { transform: translate(var(--dx), 105vh) rotate(var(--spin)); opacity: .9 } }
+.from-pocket { animation: from-pocket .7s cubic-bezier(.3, .9, .4, 1) both; }
+.spring-up { animation: spring-up .5s cubic-bezier(.3, 1, .4, 1) both; }
+.bell-swing { animation: ring .8s ease-in-out 2; transform-origin: 50% 10%; }
+.confetti { position: fixed; top: -20px; width: 10px; height: 14px; animation: confetti var(--time) linear forwards; z-index: 100; pointer-events: none; }
+
+[data-editing] [data-ck] { outline: 2px dashed var(--accent); outline-offset: 3px; cursor: text; min-width: 1.5em; display: inline-block; }
+[data-editing] [data-ck-img] { outline: 2px dashed var(--accent); outline-offset: 3px; cursor: pointer; min-width: 40px; min-height: 40px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } .confetti { display: none; } }

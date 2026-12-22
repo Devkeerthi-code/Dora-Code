@@ -1,0 +1,18 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env*.local
+!.env.example
+test-results
+playwright-report
+coverage
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+supabase/.temp
+supabase/.branches
+
+# The build brief holds the organisers' emails and the registration sheet link.
+MAGIC_POCKET_BUILD_PROMPT.md

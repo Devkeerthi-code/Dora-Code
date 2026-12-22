@@ -1,0 +1,60 @@
+{
+  "name": "magic-pocket",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:grader": "tsx --env-file=.env.local scripts/calibrate-grader.ts",
+    "check:secrets": "tsx --env-file-if-exists=.env.local scripts/check-secrets.ts",
+    "db:migrate": "tsx --env-file=.env.local scripts/migrate.ts",
+    "db:mentors": "tsx --env-file=.env.local scripts/setup-mentors.ts",
+    "db:seed": "tsx --env-file=.env.local scripts/seed-event.ts",
+    "db:seed-admins": "tsx --env-file=.env.local scripts/seed-admins.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@radix-ui/react-dialog": "^1.3.6",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "google-auth-library": "^11.4.1",
+    "next": "^15.5.31",
+    "nodemailer": "^10.6.10",
+    "pdf-lib": "^1.17.1",
+    "postgres": "^4.3.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.31",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "overrides": {
+    "postcss": "^8.5.6"
+  }
+}

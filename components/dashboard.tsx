@@ -1,0 +1,91 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { checkIn } from "@/actions/extras";
+import type { PublicTask } from "@/lib/state";
+import { clock, remainingMs, timelineStatus } from "@/lib/time";
+import { cn, imageUrl, timeOf } from "@/lib/utils";
+import { useBoard } from "./board";
+import { Helper } from "./helper";
+import { Avatar, Cakes, Icon } from "./icons";
+import { useLive, useTick } from "./live";
+import { Sections } from "./sections";
+import { Slot, T, useSite } from "./site";
+import { Button, buttonVariants, Card, Input, Pill, useAct } from "./ui";
+
+export function Countdown({ task, big }: { task: PublicTask; big?: boolean }) {
+  const { now } = useLive();
+  useTick();
+  const left = remainingMs(task, now()), hurry = left < 120_000 && !task.paused_at;
+  return <span role="timer" className={cn("inline-flex items-center gap-2 font-heading font-bold tabular-nums", big ? "text-4xl sm:text-5xl" : "text-2xl", hurry && "text-accent")}><Icon name="clock" size={big ? 40 : 28} /><span data-testid="countdown" suppressHydrationWarning>{clock(left)}</span>{task.paused_at && <Pill>Paused</Pill>}</span>;
+}
+export function useStatus(task: PublicTask) {
+  const sub = useLive().me.submissions.find((s) => s.task_id === task.id);
+  return { sub, label: !sub ? "Not started" : sub.status === "graded" ? "Graded" : "Submitted" };
+}
+function LiveCard({ task }: { task: PublicTask }) {
+  const { label } = useStatus(task);
+  return <article data-testid="live-task" className="pocket filmstrip from-pocket grid justify-items-center gap-3 px-6 pt-12 pb-12 text-center sm:px-16">
+    {task.image && <img src={imageUrl(task.image)} alt="" className="max-h-40 rounded-control object-contain" />}
+    <h3 className="text-2xl sm:text-3xl">{task.title}</h3>
+    <Countdown task={task} />
+    <p className="flex flex-wrap justify-center gap-2"><Pill>Up to <Cakes n={task.max_points} size={18} /></Pill><Pill data-testid="task-status">{label}</Pill></p>
+    <Link href={`/task/${task.id}`} className={buttonVariants({ size: "lg", variant: "accent" })}><T k="tasks.open" /></Link>
+  </article>;
+}
+function PastCard({ task }: { task: PublicTask }) {
+  const { sub, label } = useStatus(task);
+  return <li className="rounded-control border-2 border-line bg-card p-4"><div className="flex items-start justify-between gap-3"><Link href={`/task/${task.id}`} className="font-heading text-lg font-bold underline-offset-4 hover:underline">{task.title}</Link>
+    {sub?.points != null ? <Cakes n={sub.points} /> : <Pill>{sub ? label : "Missed"}</Pill>}</div>{sub?.feedback && <p className="mt-2">{sub.feedback}</p>}</li>;
+}
+function Tasks() {
+  const { event, me } = useLive();
+  const live = event.tasks.filter((t) => t.status === "live"), past = event.tasks.filter((t) => t.status === "closed");
+  return <section className="grid gap-4"><h2 className="text-2xl sm:text-3xl"><T k="tasks.heading" /></h2>
+    {live.length ? live.map((t) => <LiveCard key={t.id + t.released_at} task={t} />) : <div className="pocket filmstrip grid justify-items-center gap-3 px-8 pt-12 pb-16 text-center" data-testid="no-tasks"><Icon name="propeller" size={64} /><p className="max-w-sm text-lg"><T k="tasks.empty" /></p></div>}
+    {(past.length > 0 || me.submissions.length > 0) && <><h2 className="mt-3 text-xl"><T k="tasks.past" /></h2>{past.length ? <ul className="grid gap-3">{past.map((t) => <PastCard key={t.id} task={t} />)}</ul> : <p><T k="tasks.past_empty" /></p>}</>}
+  </section>;
+}
+function CheckIn() {
+  const { event, me, refreshMe } = useLive(), { run, pending, say } = useAct(), [code, setCode] = useState("");
+  if (!event.checkin_open || me.checked_in) return null;
+  return <Card><form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); run(() => checkIn({ code }), () => { refreshMe(); }); }}>
+    <label className="grid flex-1 gap-1 font-bold">Check in with the 4 digits on the big screen<Input inputMode="numeric" autoComplete="off" maxLength={4} value={code} onChange={(e) => setCode(e.target.value)} /></label><Button type="submit" disabled={pending}>I&apos;m here</Button></form>{say}</Card>;
+}
+function RankWidget() {
+  const board = useBoard(false);
+  if (!useSite().settings.toggles.leaderboard_visible) return null;
+  return <Card className="grid content-start gap-1"><h2 className="text-lg"><T k="dashboard.rank" /></h2><p className="font-heading text-4xl font-bold text-primary">{board?.me ? `#${board.me.rank}` : "–"}<span className="ml-2 text-base text-muted">{board?.count ? `of ${board.count}` : ""}</span></p><Link href="/leaderboard" className="font-bold text-primary underline">See the Gadget Masters</Link></Card>;
+}
+function NextWidget() {
+  const { event, now } = useLive();
+  useTick(20_000);
+  const next = event.timeline.find((i) => timelineStatus(i, now()) === "upcoming");
+  return <Card className="grid content-start gap-1"><h2 className="text-lg"><T k="timeline.next" /></h2>{next ? <><p className="font-heading text-2xl font-bold">{next.title}</p><p suppressHydrationWarning>{timeOf(next.starts_at)}</p></> : <p><T k="timeline.empty" /></p>}<Link href="/timeline" className="font-bold text-primary underline">See the whole day</Link></Card>;
+}
+export function Announcements() {
+  const { announcements } = useLive().event;
+  return announcements.length ? <ul className="grid gap-2" aria-label="Announcements" aria-live="polite">{announcements.map((a) => <li key={a.id} className="flex items-start gap-3 rounded-control border-2 border-[#0F2A3F] bg-bell px-4 py-3 font-bold text-[#0F2A3F]"><Icon name="bell" size={26} className="bell-swing" /><span className="[overflow-wrap:anywhere]">{a.body}</span></li>)}</ul> : null;
+}
+export function Dashboard() {
+  const { me, event } = useLive(), { sections } = useSite().settings;
+  const scene = event.tasks.find((t) => t.status === "live")?.mission_number ?? event.tasks.filter((t) => t.status === "closed").length;
+  return <div className="grid grid-cols-1 gap-6">
+    <CheckIn />
+    <Sections list={sections.dashboard} parts={{
+      // A storyboard sheet; the corner number follows the mission on screen, like a scene number.
+      hero: <section className="storyboard flex flex-wrap items-center gap-4 px-5 pt-9 pb-6 sm:px-8" data-scene={`Scene ${String(scene).padStart(2, "0")}`}><span className="rounded-full bg-white p-1"><Avatar value={me.avatar} size={72} /></span><div className="min-w-0"><h1 className="text-3xl text-white [overflow-wrap:anywhere] sm:text-4xl"><T k="dashboard.greeting" />, {me.nickname || me.name}!</h1><p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-lg text-ink" data-testid="my-total"><Cakes n={me.total} size={26} /> <T k="dashboard.doracakes" /></p></div><div className="ml-auto"><Slot k="img.hero" alt="" className="max-h-32" /></div></section>,
+      announcement: <Announcements />, tasks: <Tasks />, leaderboard: <RankWidget />, timeline: <NextWidget />,
+    }} />
+    <Helper />
+  </div>;
+}
+export function Timeline() {
+  const { event, now } = useLive();
+  useTick(20_000);
+  if (!event.timeline.length) return <Card><T k="timeline.empty" /></Card>;
+  const look = { done: ["bg-line", "Done"], live: ["bg-accent", "Live now"], upcoming: ["bg-card", "Coming up"] } as const;
+  return <ol className="relative ml-4 grid gap-4 border-l-4 border-dashed border-primary pl-7">{event.timeline.map((i) => { const s = timelineStatus(i, now()); return <li key={i.id} className={cn("relative rounded-card border-2 bg-card p-4", s === "live" ? "border-accent border-3" : "border-line")} aria-current={s === "live" ? "step" : undefined}>
+    <span aria-hidden="true" className={cn("absolute top-5 -left-[41px] size-5 rounded-full border-3 border-primary", look[s][0])} />
+    <p className="flex flex-wrap items-center gap-x-3 font-bold text-muted"><span suppressHydrationWarning>{timeOf(i.starts_at)} to {timeOf(i.ends_at)}</span><span className={cn(s === "live" && "text-accent")}>{look[s][1]}</span></p><h2 className="text-xl">{i.title}</h2>{i.detail && <p>{i.detail}</p>}</li>; })}</ol>;
+}

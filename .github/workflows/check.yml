@@ -1,0 +1,30 @@
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_USER: mp, POSTGRES_DB: mp_test, POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://mp@127.0.0.1:5432/mp_test
+      DATABASE_URL: postgres://mp@127.0.0.1:5432/mp_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx tsx scripts/migrate.ts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # Add the two admin passwords as repository secrets to have this search for them.
+      - run: npm run check:secrets
+        env:
+          OPERATOR_INITIAL_PASSWORD: ${{ secrets.OPERATOR_INITIAL_PASSWORD }}
+          MASTER_INITIAL_PASSWORD: ${{ secrets.MASTER_INITIAL_PASSWORD }}
+      - run: npx playwright install chrome && npm run test:e2e
