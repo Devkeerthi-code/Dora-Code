@@ -22,6 +22,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     ...(t.hero_images[0] && { "--sketch": `url("${imageUrl(t.hero_images[0])}")` }) } as CSSProperties;
   return <html lang="en" style={style} data-pattern={t.pattern}>
     <head><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" /><link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} /></head>
-    <body><SiteProvider content={content} settings={settings} isMaster={actor?.role === "master"}>{children}</SiteProvider></body>
+    <body><SiteProvider content={content} settings={settings} isMaster={actor?.role === "master"}>{children}</SiteProvider>
+      {/* Credit line at the very bottom of every page, deliberately tiny and faint. */}
+      <p className="py-1 text-center text-[8px] leading-none opacity-40">Developed by Dev Keerthi P</p></body>
   </html>;
 }
