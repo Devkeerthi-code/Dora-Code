@@ -28,14 +28,40 @@ button, [role="button"], summary, label:has(input[type="checkbox"]), label:has(i
   background-size: 100% 180px; background-repeat: no-repeat; background-position: bottom; background-attachment: fixed;
 }
 /* Screen-tone, the printed dot texture of animation cels. */
-[data-pattern="screentone"] body { background-image: radial-gradient(#ffffff2e 1.1px, transparent 1.6px); background-size: 7px 7px; }
+[data-pattern="screentone"] body, [data-pattern="sketches"] body { background-image: radial-gradient(#ffffff2e 1.1px, transparent 1.6px); background-size: 7px 7px; }
+/* The organisers' first welcome picture, as pencil lines only, fixed behind every page like the studio's sketch sheets. */
+[data-pattern="sketches"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--sketch, none) center / cover no-repeat;
+  filter: grayscale(1) brightness(2) contrast(1.6); mix-blend-mode: multiply; opacity: .45; }
 [data-pattern="dots"] body { background-image: radial-gradient(color-mix(in srgb, var(--primary) 22%, transparent) 2px, transparent 2.5px); background-size: 26px 26px; }
 [data-pattern="bells"] body { background-image: radial-gradient(circle at 50% 50%, var(--bell) 0 5px, transparent 5.5px), linear-gradient(transparent 49%, color-mix(in srgb, var(--accent) 35%, transparent) 49% 51%, transparent 51%); background-size: 90px 90px; }
 
 /* Storyboard paper: periwinkle sheet, faint ruled panel lines, a scene number in the corner. White text on it is 4.5:1. */
 .storyboard { background-color: #5D72C2; color: #fff; border-radius: var(--radius); position: relative; overflow: hidden;
   background-image: linear-gradient(#ffffff14 1px, transparent 1px), linear-gradient(90deg, #ffffff14 1px, transparent 1px); background-size: 28px 28px; }
-.storyboard[data-scene]::after { content: attr(data-scene); position: absolute; top: 12px; right: 16px; font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #ffffffcc; }
+.storyboard-scene { position: relative; color: #fff; }
+:is(.storyboard, .storyboard-scene)[data-scene]::after { content: attr(data-scene); position: absolute; top: 12px; right: 16px; font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #ffffffcc; }
+
+/* The welcome sheet: a sky-blue cel (white text passes AA on it) with the organisers' pictures pressed in as grey pencil sketches. */
+.cel { background-color: #1B7BAA; color: #fff;
+  background-image: linear-gradient(#ffffff12 1px, transparent 1px), linear-gradient(90deg, #ffffff12 1px, transparent 1px); background-size: 28px 28px; }
+.cel-art { filter: grayscale(1) brightness(2) contrast(1.6); mix-blend-mode: multiply; } /* paper goes white, only the pencil lines darken the cel */
+
+/* Mission cards, after a character line-up: a soft colour wash, the mission's picture popping out over the top edge, and a faded reflection. Dark ink on every wash passes AA. */
+.wash-orange { --wash-a: #FFF1D9; --wash-b: #F9C46B; } .wash-yellow { --wash-a: #FFF8D6; --wash-b: #FFE066; } .wash-pink { --wash-a: #FCE8EC; --wash-b: #F4AFC2; }
+.wash-peach { --wash-a: #FFEBD8; --wash-b: #F7BE86; } .wash-green { --wash-a: #E6F5EA; --wash-b: #86D3AE; } .wash-sky { --wash-a: #E3F3FA; --wash-b: #8FCFE8; }
+.mission-card { display: grid; color: #0F2A3F; }
+.mission-card-body { position: relative; border-radius: var(--radius); background: linear-gradient(135deg, var(--wash-a), var(--wash-b)); padding: 64px 18px 18px; box-shadow: 0 1px 0 #0F2A3F1A; }
+.mission-card-art { position: absolute; left: 50%; top: -40px; width: 104px; height: 104px; translate: -50% 0; display: grid; place-items: center; filter: drop-shadow(0 6px 6px #0F2A3F33); transition: translate .2s ease-out; }
+.mission-card:hover .mission-card-art { translate: -50% -4px; }
+.mission-card-reflection { height: 28px; margin-top: 4px; border-radius: var(--radius); background: linear-gradient(135deg, var(--wash-a), var(--wash-b)); opacity: .45; mask-image: linear-gradient(#000, transparent); }
+
+/* A red collar band with a dark outline, the bell hanging from its middle. */
+.collar { position: absolute; height: 18px; background: #E60000; border: 3px solid #0F2A3F; border-radius: 8px; pointer-events: none; z-index: 1; }
+.collar-bell { position: absolute; left: 50%; top: 0; translate: -50% 0; pointer-events: auto; cursor: pointer; filter: drop-shadow(0 3px 2px #0F2A3F40); }
+/* A tapped bell swings from where it hangs. */
+.bell-ring { animation: ring .7s ease-in-out; transform-origin: 50% 8%; }
+.collar-bar { left: 0; right: 0; bottom: -9px; border-radius: 0; border-inline: 0; }
+.collar-top { left: -3px; right: -3px; top: -3px; border-radius: 14px 14px 6px 6px; }
 
 /* A film-strip edge: sprocket holes along the top of the live mission. */
 .filmstrip { position: relative; }

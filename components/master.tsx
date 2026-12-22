@@ -40,6 +40,13 @@ export function ThemeEditor({ initial }: { initial: Settings["theme"] }) {
         <Field label={`Round corners: ${d.radius}`}>{(f) => <input {...f} type="range" min={0} max={40} value={d.radius} onChange={(e) => set({ radius: Number(e.target.value) })} />}</Field>
         <Field label="Background pattern">{(f) => <Select {...f} value={d.pattern} onChange={(e) => set({ pattern: e.target.value as "dots" })}>{PATTERNS.map((x) => <option key={x}>{x}</option>)}</Select>}</Field>
       </div>
+      <fieldset className="grid gap-2"><legend className="font-bold">Welcome page pictures</legend>
+        <p className="text-sm text-muted">Shown behind the login page as blue pencil sketches, one after another. Use only pictures you have the right to use. Up to 6.</p>
+        {d.hero_images.length > 0 && <ul className="flex flex-wrap gap-2">{d.hero_images.map((ref, i) => <li key={ref} className="grid justify-items-center gap-1">
+          <img src={imageUrl(ref)} alt={`Welcome picture ${i + 1}`} className="h-20 w-32 rounded-control border-2 border-line object-cover" />
+          <Button size="sm" variant="ghost" onClick={() => set({ hero_images: d.hero_images.filter((x) => x !== ref) })}>Remove</Button></li>)}</ul>}
+        {d.hero_images.length < 6 && <ImageInput kind="asset" value="" label="Add a picture" onChange={(ref) => ref && set({ hero_images: [...d.hero_images, ref] })} />}
+      </fieldset>
       {hard.length > 0 && <Note tone="warn">Hard to read: {hard.join(", ")}. Try a darker or lighter shade.</Note>}{bar}
     </Card>
     <section aria-label="Live preview" style={vars} className="grid gap-4 rounded-card border-2 border-line p-5" data-testid="theme-preview">

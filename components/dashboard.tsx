@@ -12,6 +12,7 @@ import { useLive, useTick } from "./live";
 import { Sections } from "./sections";
 import { Slot, T, useSite } from "./site";
 import { Button, buttonVariants, Card, Input, Pill, useAct } from "./ui";
+import { CelHero } from "./cel-hero";
 
 export function Countdown({ task, big }: { task: PublicTask; big?: boolean }) {
   const { now } = useLive();
@@ -33,17 +34,26 @@ function LiveCard({ task }: { task: PublicTask }) {
     <Link href={`/task/${task.id}`} className={buttonVariants({ size: "lg", variant: "accent" })}><T k="tasks.open" /></Link>
   </article>;
 }
+// Character-card colours: each mission keeps its own soft wash, like a cast line-up.
+const WASHES = ["wash-orange", "wash-yellow", "wash-pink", "wash-peach", "wash-green", "wash-sky"];
+const PROPS = ["pocket", "robot", "door", "team", "clock", "star"]; // blueprint, AI machine, Anywhere Door, Mini-Doras, Time Machine, final gadget
 function PastCard({ task }: { task: PublicTask }) {
-  const { sub, label } = useStatus(task);
-  return <li className="rounded-control border-2 border-line bg-card p-4"><div className="flex items-start justify-between gap-3"><Link href={`/task/${task.id}`} className="font-heading text-lg font-bold underline-offset-4 hover:underline">{task.title}</Link>
-    {sub?.points != null ? <Cakes n={sub.points} /> : <Pill>{sub ? label : "Missed"}</Pill>}</div>{sub?.feedback && <p className="mt-2">{sub.feedback}</p>}</li>;
+  const { sub, label } = useStatus(task), n = (task.mission_number ?? 1) - 1;
+  return <li className={cn("mission-card", WASHES[n % WASHES.length])}>
+    <div className="mission-card-body">
+      <span className="mission-card-art">{task.image ? <img src={imageUrl(task.image)} alt="" className="h-full w-full object-contain" /> : <Icon name={PROPS[n % PROPS.length] as "pocket"} size={88} />}</span>
+      <div className="flex items-start justify-between gap-3"><Link href={`/task/${task.id}`} className="font-heading text-lg font-bold underline-offset-4 hover:underline">{task.title}</Link>
+        {sub?.points != null ? <Cakes n={sub.points} /> : <Pill>{sub ? label : "Missed"}</Pill>}</div>{sub?.feedback && <p className="mt-2">{sub.feedback}</p>}
+    </div>
+    <div className="mission-card-reflection" aria-hidden />
+  </li>;
 }
 function Tasks() {
   const { event, me } = useLive();
   const live = event.tasks.filter((t) => t.status === "live"), past = event.tasks.filter((t) => t.status === "closed");
   return <section className="grid gap-4"><h2 className="text-2xl sm:text-3xl"><T k="tasks.heading" /></h2>
     {live.length ? live.map((t) => <LiveCard key={t.id + t.released_at} task={t} />) : <div className="pocket filmstrip grid justify-items-center gap-3 px-8 pt-12 pb-16 text-center" data-testid="no-tasks"><Icon name="propeller" size={64} /><p className="max-w-sm text-lg"><T k="tasks.empty" /></p></div>}
-    {(past.length > 0 || me.submissions.length > 0) && <><h2 className="mt-3 text-xl"><T k="tasks.past" /></h2>{past.length ? <ul className="grid gap-3">{past.map((t) => <PastCard key={t.id} task={t} />)}</ul> : <p><T k="tasks.past_empty" /></p>}</>}
+    {(past.length > 0 || me.submissions.length > 0) && <><h2 className="mt-3 text-xl"><T k="tasks.past" /></h2>{past.length ? <ul className="grid gap-x-4 gap-y-6 pt-10 sm:grid-cols-2 lg:grid-cols-3">{past.map((t) => <PastCard key={t.id} task={t} />)}</ul> : <p><T k="tasks.past_empty" /></p>}</>}
   </section>;
 }
 function CheckIn() {
@@ -68,13 +78,13 @@ export function Announcements() {
   return announcements.length ? <ul className="grid gap-2" aria-label="Announcements" aria-live="polite">{announcements.map((a) => <li key={a.id} className="flex items-start gap-3 rounded-control border-2 border-[#0F2A3F] bg-bell px-4 py-3 font-bold text-[#0F2A3F]"><Icon name="bell" size={26} className="bell-swing" /><span className="[overflow-wrap:anywhere]">{a.body}</span></li>)}</ul> : null;
 }
 export function Dashboard() {
-  const { me, event } = useLive(), { sections } = useSite().settings;
+  const { me, event } = useLive(), { sections, theme } = useSite().settings;
   const scene = event.tasks.find((t) => t.status === "live")?.mission_number ?? event.tasks.filter((t) => t.status === "closed").length;
   return <div className="grid grid-cols-1 gap-6">
     <CheckIn />
     <Sections list={sections.dashboard} parts={{
-      // A storyboard sheet; the corner number follows the mission on screen, like a scene number.
-      hero: <section className="storyboard flex flex-wrap items-center gap-4 px-5 pt-9 pb-6 sm:px-8" data-scene={`Scene ${String(scene).padStart(2, "0")}`}><span className="rounded-full bg-white p-1"><Avatar value={me.avatar} size={72} /></span><div className="min-w-0"><h1 className="text-3xl text-white [overflow-wrap:anywhere] sm:text-4xl"><T k="dashboard.greeting" />, {me.nickname || me.name}!</h1><p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-lg text-ink" data-testid="my-total"><Cakes n={me.total} size={26} /> <T k="dashboard.doracakes" /></p></div><div className="ml-auto"><Slot k="img.hero" alt="" className="max-h-32" /></div></section>,
+      // The welcome page's blue cel, with the organisers' sketches behind; the corner number follows the mission on screen, like a scene number.
+      hero: <CelHero images={theme.hero_images} className="rounded-card"><section className="storyboard-scene flex flex-wrap items-center gap-4 px-5 pt-9 pb-8 sm:px-8 sm:pb-10" data-scene={`Scene ${String(scene).padStart(2, "0")}`}><span className="rounded-full bg-white p-1"><Avatar value={me.avatar} size={72} /></span><div className="min-w-0"><h1 className="text-3xl text-white [overflow-wrap:anywhere] sm:text-4xl"><T k="dashboard.greeting" />, {me.nickname || me.name}!</h1><p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-lg text-ink" data-testid="my-total"><Cakes n={me.total} size={26} /> <T k="dashboard.doracakes" /></p></div><div className="ml-auto"><Slot k="img.hero" alt="" className="max-h-32" /></div></section></CelHero>,
       announcement: <Announcements />, tasks: <Tasks />, leaderboard: <RankWidget />, timeline: <NextWidget />,
     }} />
     <Helper />

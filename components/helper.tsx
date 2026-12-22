@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { HelperFace, Icon } from "./icons";
+import { HelperFace } from "./icons";
+import { BellArt, ringBell } from "./ring-bell";
 import { Markdown } from "./markdown";
 import { Slot, T, useSite } from "./site";
 import { Button, Textarea } from "./ui";
@@ -31,7 +32,7 @@ export function Helper({ taskId = null, draft }: { taskId?: string | null; draft
     setBusy(false);
   }
   return <>
-    {!open && <button ref={opener} type="button" onClick={() => setOpen(true)} className="fixed right-3 bottom-20 z-20 flex min-h-14 items-center gap-2 rounded-full border-3 border-[#0F2A3F] bg-bell py-1.5 pr-4 pl-2 font-heading font-bold text-[#0F2A3F] sm:bottom-5"><Icon name="bell" size={36} /><T k="helper.button" /></button>}
+    {!open && <button ref={opener} type="button" onClick={() => { ringBell(); setOpen(true); }} className="fixed right-3 bottom-20 z-20 flex min-h-14 items-center gap-2 rounded-full border-3 border-[#0F2A3F] bg-bell py-1.5 pr-4 pl-2 font-heading font-bold text-[#0F2A3F] sm:bottom-5"><BellArt size={36} /><T k="helper.button" /></button>}
     {open && <section role="dialog" aria-label="Ask Doraemon" onKeyDown={(e) => e.key === "Escape" && close()} className="spring-up fixed inset-x-0 bottom-0 z-30 mx-auto grid h-[82dvh] max-w-lg grid-rows-[auto_1fr_auto] rounded-t-[28px] border-3 border-b-0 border-primary bg-card sm:right-4 sm:left-auto sm:h-[72dvh] sm:w-[27rem]">
       <header className="flex items-center gap-3 rounded-t-[24px] bg-primary px-4 py-2 text-white"><Slot k="img.helper_avatar" alt="" className="h-14"><HelperFace size={54} /></Slot><h2 className="flex-1 text-xl"><T k="helper.button" /></h2><button type="button" aria-label="Close" onClick={close} className="size-11 rounded-full bg-white/20 text-2xl">×</button></header>
       <div className="overflow-y-auto p-4" aria-live="polite" aria-busy={busy}>

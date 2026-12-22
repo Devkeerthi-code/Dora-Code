@@ -96,6 +96,7 @@ The grading cron is a safety net: grading already starts the moment a student su
 ### 8. Before the event
 
 - Sign in as master and open **Site editor**: upload the organisers' logos and artwork under **Images**, check the words, colours and certificate (there's a live preview). The app ships with no Doraemon character art on purpose: use only artwork the organisers have the rights to.
+- For the welcome page, add up to 6 pictures under **Site editor → Look → Welcome page pictures**. They show behind the login card as blue pencil sketches, one after another. Use only pictures you have the right to use.
 - Run a **load test** against a preview deploy on a Neon branch (below).
 - Check that no secret leaked: `npm run check:secrets` (it reads the real values from `.env.local`, prints only the names of anything it finds, and also searches the last build).
 

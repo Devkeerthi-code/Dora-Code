@@ -3,21 +3,29 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { completeSetup, requestReset, resetPassword } from "@/actions/account";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { Avatar, GADGETS, Icon } from "./icons";
-import { Slot, T } from "./site";
+import { Avatar, GADGETS } from "./icons";
+import { Collar } from "./ring-bell";
+import { CelHero } from "./cel-hero";
+import { Slot, T, useSite } from "./site";
 import { Button, Field, Input, Note, Select, useAct } from "./ui";
 import { ImageInput } from "./upload";
 
 export const COURSES = ["CSE", "AI & ML", "ECE", "Cyber Security", "Data Science", "Biotechnology", "Aerospace", "ISE", "EEE", "Mechanical", "Civil", "Chemical"];
 
 /** The big pocket that login and password pages sit in. */
-export function PocketPage({ title, children, wide }: { title: ReactNode; children: ReactNode; wide?: boolean }) {
-  // The way in is drawn on storyboard paper, the first sheet of the day.
-  return <div className="storyboard rounded-none" data-scene="Scene 00"><main className={cn("mx-auto w-full px-3 py-10 sm:py-14", wide ? "max-w-2xl" : "max-w-lg")}>
-    <div className="mb-4 flex items-center justify-center gap-5"><Slot k="img.logo_doracode" alt="Dora-Code" className="h-14"><Icon name="bell" size={52} className="bell-swing" /></Slot><Slot k="img.logo_accelerate" alt="Accelerate RVCE" className="h-12" /></div>
-    <div className={cn("grid gap-5 px-6 pt-8 pb-14 text-ink sm:px-12", wide ? "rounded-card border-3 border-primary bg-card sm:px-8" : "pocket")}><h1 className="text-center text-3xl sm:text-4xl">{title}</h1>{children}</div>
+export function PocketPage({ title, children, wide, hero }: { title: ReactNode; children: ReactNode; wide?: boolean; hero?: { images: string[] } }) {
+  const name = useSite().settings.event.name;
+  const inner = <main className={cn("mx-auto w-full px-3 py-10 sm:py-14", wide ? "max-w-2xl" : "max-w-lg")}>
+    {hero && <header className="mb-8 grid justify-items-center gap-2 text-center text-white [text-shadow:0_2px_12px_#0F2A3F99]">
+      <p className="max-w-md text-lg font-bold sm:text-xl"><T k="login.tagline" /></p>
+      <p className="font-heading text-6xl leading-none font-bold sm:text-7xl">{name}</p></header>}
+    <div className="mb-8 flex items-center justify-center gap-5"><Slot k="img.logo_doracode" alt="Dora-Code" className="h-14" /><Slot k="img.logo_accelerate" alt="Accelerate RVCE" className="h-12" /></div>
+    {/* The card is the pocket: a collar and bell along its top edge. */}
+    <div className={cn("relative grid gap-5 px-6 pt-8 pb-14 text-ink sm:px-12", wide ? "rounded-card border-3 border-primary bg-card sm:px-8" : "pocket pt-16")}>{!wide && <Collar className="collar-top" bell={60} />}<h1 className="text-center text-3xl sm:text-4xl">{title}</h1>{children}</div>
     <p className="mt-6 text-center text-sm"><T k="site.footer" /></p>
-  </main></div>;
+  </main>;
+  // The welcome page is a sky-blue cel over the organisers' pictures; the other ways in stay on storyboard paper.
+  return hero ? <CelHero images={hero.images}>{inner}</CelHero> : <div className="storyboard rounded-none" data-scene="Scene 00">{inner}</div>;
 }
 export function PasswordInput({ id, value, onChange, autoComplete, ...rest }: { id?: string; value: string; onChange: (v: string) => void; autoComplete: string; "aria-describedby"?: string }) {
   return <Input id={id} type="password" autoComplete={autoComplete} value={value} onChange={(e) => onChange(e.target.value)} {...rest} />;

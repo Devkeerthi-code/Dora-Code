@@ -27,6 +27,15 @@ export function Icon({ name, size = 40, className, title }: { name: string; size
   return <svg viewBox="0 0 64 64" width={size} height={size} className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>{art.props.children ? Children.toArray(art.props.children) : art}</svg>;
 }
 /** A friendly round robot helper made of plain shapes, used until the organisers upload their own picture. */
+/** Magic Pocket's own round bell: a hanging loop, a gold body with a shine and a red clapper. */
+export function PocketBell({ size = 40, className }: { size?: number; className?: string }) {
+  return <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" className={className}>
+    <circle cx="32" cy="8" r="5" fill="none" {...st} />
+    <circle cx="32" cy="35" r="22" fill={Y} {...st} />
+    <path d="M17 26a17 17 0 0 1 12-9" fill="none" stroke={W} strokeWidth="4" strokeLinecap="round" opacity=".8" />
+    <circle cx="32" cy="57" r="4" fill={R} {...st} />
+  </svg>;
+}
 export function HelperFace({ size = 56 }: { size?: number }) {
   return <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true"><circle cx="32" cy="32" r="28" fill={B} {...st} /><path d="M12 14L14 4l10 5M52 14L50 4l-10 5" fill={B} {...st} /><rect x="15" y="22" width="34" height="20" rx="10" fill={W} {...st} /><circle cx="25" cy="32" r="3" fill={K} /><circle cx="39" cy="32" r="3" fill={K} /><path d="M26 49h12" {...st} /><circle cx="32" cy="58" r="4" fill={Y} {...st} /></svg>;
 }

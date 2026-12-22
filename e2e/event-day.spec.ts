@@ -320,6 +320,8 @@ test("the operator can undo a change on the spot, or later from the list", async
   await operator.getByRole("button", { name: /^Yes/ }).click();
   await expect(hall.getByText("Dorayaki break in five minutes!")).toHaveCount(0, { timeout: 15_000 });
   await shot(operator, "undo-list");
+  // Both undos read the same, so wait for the list to refresh before taking the newest one.
+  await expect(operator.getByTestId("change").filter({ hasText: /^undone: announcement sent/ })).toHaveCount(2, { timeout: 15_000 });
   const redo = operator.getByTestId("change").first(); // the undo is now the newest change, and undoing it brings the message back
   await expect(redo).toContainText("undone: announcement sent");
   await redo.getByRole("button", { name: "Undo" }).click();

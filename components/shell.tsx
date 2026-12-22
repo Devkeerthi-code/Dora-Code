@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { BadgeIcon } from "./badge";
 import { FinalePopup } from "./finale-popup";
 import { Avatar, Cakes, HelperFace, Icon } from "./icons";
+import { Collar } from "./ring-bell";
 import { useLive, useSound } from "./live";
 import { Slot, T } from "./site";
 import { Button, Dialog } from "./ui";
@@ -17,12 +18,14 @@ const NAV = [["/", "Home", "pocket", "tab-red"], ["/leaderboard", "Masters", "st
 export function StudentShell({ children }: { children: ReactNode }) {
   const path = usePathname(), { me, event, online } = useLive();
   return <div>
-    <header className="border-b-4 border-[#0F2A3F] bg-card"><div className="mx-auto flex max-w-5xl items-center gap-3 px-3 py-2">
+    <header className="relative bg-card"><div className="mx-auto flex max-w-5xl items-center gap-3 px-3 py-2">
       <Link href="/" className="flex items-center gap-2 font-heading text-lg font-bold"><Slot k="img.logo_doracode" alt="Dora-Code" className="h-9"><Icon name="bell" size={32} /></Slot><span className="max-[380px]:sr-only"><T k="site.name" /></span></Link>
       <nav aria-label="Main" className="-mb-2 ml-4 hidden gap-1 self-end sm:flex">{NAV.map(([href, label, , tab]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className={cn("index-tab px-4 pb-2 font-heading font-semibold", tab)}>{label}</Link>)}
         {event.gallery_open && <Link href="/gallery" aria-current={path === "/gallery" ? "page" : undefined} className="index-tab tab-teal px-4 pb-2 font-heading font-semibold">Gallery</Link>}</nav>
       <div className="ml-auto flex items-center gap-3"><Cakes n={me.total} /><Link href="/profile" aria-label="My profile"><Avatar value={me.avatar} size={38} /></Link></div>
     </div>
+      {/* A collar along the bottom of the bar; the bell hangs over the page below it. */}
+      <Collar className="collar-bar" bell={42} />
       {(me.role !== "student" || me.is_volunteer) && <div className="bg-[#0F2A3F] text-white"><div className="mx-auto flex max-w-5xl flex-wrap gap-x-5 px-3 text-sm font-bold">
         {me.role === "mentor" ? <Link className="py-2 underline" href="/mentor">My students</Link> : me.role !== "student" && <Link className="py-2 underline" href="/operator">Operator console</Link>}{me.role === "master" && <Link className="py-2 underline" href="/master">Site editor</Link>}<Link className="py-2 underline" href="/operator/help">Help queue</Link></div></div>}
     </header>

@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Colours must look like #1E9BE8.");
 export const FONTS = ["Baloo 2", "Fredoka", "Nunito", "Quicksand", "Poppins", "Comic Neue", "Atkinson Hyperlegible", "Noto Sans"] as const;
-export const PATTERNS = ["screentone", "clouds", "dots", "bells", "plain"] as const;
+export const PATTERNS = ["sketches", "screentone", "clouds", "dots", "bells", "plain"] as const;
 export const QUESTION_TYPES = ["rating", "single", "multi", "short", "long"] as const;
 export const SECTION_TYPES = ["hero", "announcement", "tasks", "leaderboard", "timeline", "text", "image"] as const;
 
@@ -11,7 +11,9 @@ export const themeSchema = z.object({
   primary: hex.default("#1C7F98"), accent: hex.default("#E60000"), bell: hex.default("#FFC93C"), door: hex.default("#F06D8C"),
   background: hex.default("#29A2BD"), card: hex.default("#FFFFFF"), text: hex.default("#0F2A3F"),
   heading_font: z.enum(FONTS).default("Fredoka"), body_font: z.enum(FONTS).default("Nunito"),
-  radius: z.number().min(0).max(40).default(16), pattern: z.enum(PATTERNS).default("screentone"),
+  radius: z.number().min(0).max(40).default(16), pattern: z.enum(PATTERNS).default("sketches"),
+  // Organisers' own pictures, shown behind the welcome page. Only uploaded files, never bundled art.
+  hero_images: z.array(z.string().regex(/^file:[0-9a-f-]{36}$/)).max(6).default([]),
 });
 export const sectionSchema = z.object({
   id: z.string().min(1).max(40), type: z.enum(SECTION_TYPES), visible: z.boolean(),

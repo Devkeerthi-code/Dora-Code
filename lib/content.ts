@@ -2,6 +2,7 @@
 export const CONTENT = {
   "site.name": "Magic Pocket",
   "site.footer": "Dora-Code by Accelerate RVCE",
+  "login.tagline": "Six missions, one pocket full of gadgets",
   "login.heading": "Open your Magic Pocket",
   "login.welcome": "Everything for Dora-Code is in here: your missions, your points and a helper who never gets tired of questions.",
   "login.email": "Email",
@@ -66,6 +67,7 @@ export const CONTENT = {
   "img.logo_doracode": "",
   "img.logo_accelerate": "",
   "img.helper_avatar": "",
+  "img.bell": "",
   "img.hero": "",
 } as const;
 export type ContentKey = keyof typeof CONTENT;

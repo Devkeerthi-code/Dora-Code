@@ -127,3 +127,12 @@ it("checks the mission editor's form", () => {
   expect(taskSchema.safeParse({ ...t, weights: { ...weights, speed: 20 } }).success).toBe(false);
   expect(taskSchema.safeParse({ ...t, fields: [...t.fields, ...t.fields] }).success).toBe(false);
 });
+
+it("welcome pictures accept only uploaded files, at most six", async () => {
+  const { themeSchema } = await import("@/lib/settings");
+  const ref = (n: number) => `file:00000000-0000-4000-8000-00000000000${n}`;
+  expect(themeSchema.parse({}).hero_images).toEqual([]);
+  expect(themeSchema.safeParse({ hero_images: [ref(1), ref(2)] }).success).toBe(true);
+  expect(themeSchema.safeParse({ hero_images: ["https://example.com/a.png"] }).success).toBe(false);
+  expect(themeSchema.safeParse({ hero_images: [1, 2, 3, 4, 5, 6, 7].map(ref) }).success).toBe(false);
+});
