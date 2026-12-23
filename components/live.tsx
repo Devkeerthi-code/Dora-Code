@@ -8,6 +8,9 @@ type Live = { event: EventState; me: Me; now: () => number; online: boolean; ref
 const LiveContext = createContext<Live | null>(null);
 export const useLive = () => useContext(LiveContext)!;
 
+/** Runs fn once the page has fully loaded, so a refresh never lands while the page is still starting up. */
+const afterLoad = (fn: () => void) => (document.readyState === "complete" ? fn() : addEventListener("load", fn, { once: true }));
+
 /** Opens one event stream. It closes while the tab is hidden and catches up when the student comes back. */
 export function useSignals(on: (type: string, v: string) => void, onOnline?: (ok: boolean) => void) {
   const cb = useRef({ on, onOnline });
@@ -69,7 +72,7 @@ export function LiveProvider({ initialEvent, initialMe, children }: { initialEve
   useSignals((type, v) => {
     if (type === "event" || type === "resync" || type === "hello") refreshEvent(v);
     if (type === "me" || type === "resync") refreshMe();
-    if (type === "site") { setTimeout(() => router.refresh(), 1100); refreshEvent(v); }
+    if (type === "site") { setTimeout(() => afterLoad(() => router.refresh()), 1100); refreshEvent(v); }
     dispatchEvent(new CustomEvent("mp-signal", { detail: { type, v } }));
   }, setOnline);
   // When a timer runs out, ask the server once: it closes the task and tells everyone.
@@ -86,7 +89,7 @@ export function LiveProvider({ initialEvent, initialMe, children }: { initialEve
 export function RefreshOn({ types }: { types: string[] }) {
   const router = useRouter();
   const last = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useSignals((type) => { if (type === "resync" || types.includes(type)) { clearTimeout(last.current); last.current = setTimeout(() => router.refresh(), 400); } });
+  useSignals((type) => { if (type === "resync" || types.includes(type)) { clearTimeout(last.current); last.current = setTimeout(() => afterLoad(() => router.refresh()), 400); } });
   return null;
 }
 export function useTick(ms = 1000) {

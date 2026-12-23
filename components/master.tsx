@@ -4,9 +4,9 @@ import { useEffect, useState, type CSSProperties } from "react";
 import * as ms from "@/actions/master";
 import { saveContent } from "@/actions/site";
 import type { ContentKey } from "@/lib/content";
-import { FONTS, PATTERNS, QUESTION_TYPES, SECTION_TYPES, type Question, type Section, type Settings } from "@/lib/settings";
+import { BG_PAGE_NAMES, BG_PAGES, FONTS, PATTERNS, QUESTION_TYPES, SECTION_TYPES, type Question, type Section, type Settings } from "@/lib/settings";
 import type { Role } from "@/lib/types";
-import { imageUrl, when } from "@/lib/utils";
+import { cn, imageUrl, when } from "@/lib/utils";
 import { BadgeIcon } from "./badge";
 import { GADGETS, Icon } from "./icons";
 import { Sortable } from "./operator-tasks";
@@ -25,6 +25,16 @@ function contrast(a: string, b: string) {
   return (x + 0.05) / (y + 0.05);
 }
 const COLOURS = [["primary", "Main colour"], ["accent", "Accent"], ["bell", "Bell gold"], ["door", "Door pink"], ["background", "Background"], ["card", "Card"], ["text", "Text"]] as const;
+/** A short list of uploaded pictures with add and remove. Only the organisers' own uploads. */
+function PictureList({ legend, help, name, max, list, onChange, round }: { legend: string; help: string; name: string; max: number; list: string[]; onChange: (l: string[]) => void; round?: boolean }) {
+  return <fieldset className="grid gap-2"><legend className="font-bold">{legend}</legend>
+    <p className="text-sm text-muted">{help} Use only pictures you have the right to use. Up to {max}.</p>
+    {list.length > 0 && <ul className="flex flex-wrap gap-2">{list.map((ref, i) => <li key={ref} className="grid justify-items-center gap-1">
+      <img src={imageUrl(ref)} alt={`${name} ${i + 1}`} className={cn("h-20 border-2 border-line", round ? "w-20 rounded-full object-contain" : "w-32 rounded-control object-cover")} />
+      <Button size="sm" variant="ghost" onClick={() => onChange(list.filter((x) => x !== ref))}>Remove</Button></li>)}</ul>}
+    {list.length < max && <ImageInput kind="asset" value="" label="Add a picture" onChange={(ref) => ref && onChange([...list, ref])} />}
+  </fieldset>;
+}
 export function ThemeEditor({ initial }: { initial: Settings["theme"] }) {
   const { d, setD, bar } = useSave("theme", initial), set = (p: Partial<typeof d>) => setD({ ...d, ...p });
   const hard = [contrast(d.text, d.card) < 4.5 && "text on cards", contrast(d.text, d.background) < 4.5 && "text on the background", contrast("#FFFFFF", d.primary) < 4.5 && "white text on main buttons", contrast("#FFFFFF", d.accent) < 4.5 && "white text on accent buttons"].filter(Boolean);
@@ -40,13 +50,18 @@ export function ThemeEditor({ initial }: { initial: Settings["theme"] }) {
         <Field label={`Round corners: ${d.radius}`}>{(f) => <input {...f} type="range" min={0} max={40} value={d.radius} onChange={(e) => set({ radius: Number(e.target.value) })} />}</Field>
         <Field label="Background pattern">{(f) => <Select {...f} value={d.pattern} onChange={(e) => set({ pattern: e.target.value as "dots" })}>{PATTERNS.map((x) => <option key={x}>{x}</option>)}</Select>}</Field>
       </div>
-      <fieldset className="grid gap-2"><legend className="font-bold">Welcome page pictures</legend>
-        <p className="text-sm text-muted">Shown behind the login page as blue pencil sketches, one after another. Use only pictures you have the right to use. Up to 6.</p>
-        {d.hero_images.length > 0 && <ul className="flex flex-wrap gap-2">{d.hero_images.map((ref, i) => <li key={ref} className="grid justify-items-center gap-1">
-          <img src={imageUrl(ref)} alt={`Welcome picture ${i + 1}`} className="h-20 w-32 rounded-control border-2 border-line object-cover" />
-          <Button size="sm" variant="ghost" onClick={() => set({ hero_images: d.hero_images.filter((x) => x !== ref) })}>Remove</Button></li>)}</ul>}
-        {d.hero_images.length < 6 && <ImageInput kind="asset" value="" label="Add a picture" onChange={(ref) => ref && set({ hero_images: [...d.hero_images, ref] })} />}
+      <PictureList legend="Welcome page pictures" help="Shown behind the login page as blue pencil sketches, one after another. The first one is also the faint sketch behind every page." name="Welcome picture"
+        max={6} list={d.hero_images} onChange={(hero_images) => set({ hero_images })} />
+      <fieldset className="grid gap-2"><legend className="font-bold">Page backgrounds</legend>
+        <p className="text-sm text-muted">Each page can have its own picture, filling the whole page behind everything, with the small dots on top. Pages without one use the pattern above. Use only pictures you have the right to use.</p>
+        <ul className="grid gap-3 sm:grid-cols-2">{BG_PAGES.map((p) => <li key={p} className="grid content-start gap-1 rounded-control border-2 border-line p-2">
+          <span className="font-bold">{BG_PAGE_NAMES[p]}</span>
+          <ImageInput kind="asset" value={d.backgrounds[p] ?? ""} label={`Background for ${BG_PAGE_NAMES[p]}`} onChange={(ref) => ref && set({ backgrounds: { ...d.backgrounds, [p]: ref } })} />
+          {d.backgrounds[p] && <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => set({ backgrounds: Object.fromEntries(Object.entries(d.backgrounds).filter(([k]) => k !== p)) })}>Remove</Button>}
+        </li>)}</ul>
       </fieldset>
+      <PictureList legend="Announcement characters" help="Each announcement pops up with one of these characters saying it. Round pictures look best." name="Character" round
+        max={8} list={d.speakers} onChange={(speakers) => set({ speakers })} />
       {hard.length > 0 && <Note tone="warn">Hard to read: {hard.join(", ")}. Try a darker or lighter shade.</Note>}{bar}
     </Card>
     <section aria-label="Live preview" style={vars} className="grid gap-4 rounded-card border-2 border-line p-5" data-testid="theme-preview">

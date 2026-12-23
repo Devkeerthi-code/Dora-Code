@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { BackgroundMusic } from "@/components/anim/background-music";
+import { PageBackground } from "@/components/page-bg";
 import { SiteProvider } from "@/components/site";
 import { getActor } from "@/lib/auth";
 import { getSite } from "@/lib/site";
@@ -23,7 +24,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     ...(t.hero_images[0] && { "--sketch": `url("${imageUrl(t.hero_images[0])}")` }) } as CSSProperties;
   return <html lang="en" style={style} data-pattern={t.pattern}>
     <head><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" /><link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} /></head>
-    <body><SiteProvider content={content} settings={settings} isMaster={actor?.role === "master"}>{children}</SiteProvider><BackgroundMusic authenticated={!!actor} />
+    <body><SiteProvider content={content} settings={settings} isMaster={actor?.role === "master"}><PageBackground />{children}</SiteProvider><BackgroundMusic authenticated={!!actor} />
       {/* Credit line at the very bottom of every page, deliberately tiny and faint. */}
       <p className="py-1 text-center text-[8px] leading-none opacity-40">Developed by Dev Keerthi P</p></body>
   </html>;

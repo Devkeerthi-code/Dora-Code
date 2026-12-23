@@ -1,5 +1,6 @@
 import "server-only";
 import postgres from "postgres";
+import { connection } from "./db-connect";
 import { sql } from "./db";
 
 /** to: "all" (everyone, including the big screen), "staff", or one user id. */
@@ -24,7 +25,8 @@ const deliver = (s: Signal) => {
 export async function join(client: Client) {
   // LISTEN needs one direct connection per server instance; the pooler does not support it.
   hub.ready ??= (() => {
-    const direct = postgres(process.env.DATABASE_URL!.replace("-pooler.", "."), { max: 1, connect_timeout: 15, onnotice: () => {} });
+    const link = connection(process.env.DATABASE_URL!.replace("-pooler.", "."));
+    const direct = postgres(link.url, { max: 1, connect_timeout: 15, onnotice: () => {}, ...link.options });
     let first = true;
     return direct.listen("mp_event", (raw) => deliver(JSON.parse(raw)), () => {
       if (!first) deliver({ to: "all", type: "resync", v: String(Date.now()) }); // reconnected: we may have missed something

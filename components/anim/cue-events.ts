@@ -30,7 +30,7 @@ export function changedCues(was: Snapshot, next: Snapshot): CueName[] {
   if (added(was.live, next.live)) cues.push("mission");
   if (added(was.badges, next.badges)) cues.push("badge");
   if (added(was.sessions, next.sessions)) cues.push("session");
-  if (added(was.announcements, next.announcements)) cues.push("announcement");
+  // New announcements are said in full by AnnouncementPop (components/dashboard.tsx), so no second, generic cue here.
   if (added(was.themes, next.themes)) cues.push("theme");
   if (next.checkedIn && !was.checkedIn) cues.push("checkin");
   if ([...next.closed].some(id => was.live.has(id))) cues.push("closed");

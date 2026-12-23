@@ -136,3 +136,35 @@ it("welcome pictures accept only uploaded files, at most six", async () => {
   expect(themeSchema.safeParse({ hero_images: ["https://example.com/a.png"] }).success).toBe(false);
   expect(themeSchema.safeParse({ hero_images: [1, 2, 3, 4, 5, 6, 7].map(ref) }).success).toBe(false);
 });
+
+it("each announcement is said by the same character every time, and all of them get a turn", async () => {
+  const { speakerFor } = await import("@/lib/utils");
+  const cast = ["file:a", "file:b", "file:c"];
+  expect(speakerFor(41, cast)).toBe(speakerFor(41, cast));
+  expect(new Set(Array.from({ length: 40 }, (_, i) => speakerFor(i, cast))).size).toBe(3);
+  expect(speakerFor(41, [])).toBe("");
+});
+
+it("each page finds its own background, and only uploaded pictures are accepted", async () => {
+  const { bgPageFor, buildSettings } = await import("@/lib/settings");
+  expect(["/", "/login", "/forgot", "/task/12", "/leaderboard", "/timeline", "/screen", "/operator/event", "/master/assets", "/card/x"].map(bgPageFor))
+    .toEqual(["home", "login", "login", "missions", "leaderboard", "timeline", "screen", "staff", "staff", null]);
+  const ok = "file:" + "0".repeat(8) + "-0000-0000-0000-" + "0".repeat(12);
+  expect(buildSettings([{ key: "theme", value: { backgrounds: { home: ok } } }]).theme.backgrounds).toEqual({ home: ok });
+  expect(buildSettings([{ key: "theme", value: { backgrounds: { home: "https://example.com/x.jpg" } } }]).theme.backgrounds).toEqual({});
+});
+
+it("the WebSocket route to the database is used only when switched on, and drops direct-connection TLS settings", async () => {
+  const { connection } = await import("@/lib/db-connect");
+  const url = "postgres://u:p@ep-x-pooler.example.tech/db?sslmode=require&channel_binding=require";
+  const before = process.env.DATABASE_TRANSPORT;
+  try {
+    process.env.DATABASE_TRANSPORT = "";
+    expect(connection(url)).toEqual({ url, options: {} });
+    process.env.DATABASE_TRANSPORT = "websocket";
+    const ws = connection(url);
+    expect(ws.url).toBe("postgres://u:p@ep-x-pooler.example.tech/db");
+    expect(ws.options.ssl).toBe(false);
+    expect(typeof ws.options.socket).toBe("function");
+  } finally { process.env.DATABASE_TRANSPORT = before; }
+});

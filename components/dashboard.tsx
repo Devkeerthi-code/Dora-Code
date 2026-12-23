@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { checkIn } from "@/actions/extras";
 import type { PublicTask } from "@/lib/state";
 import { clock, remainingMs, timelineStatus } from "@/lib/time";
-import { cn, imageUrl, timeOf } from "@/lib/utils";
+import { cn, imageUrl, speakerFor, timeOf } from "@/lib/utils";
 import { useBoard } from "./board";
 import { Helper } from "./helper";
-import { Avatar, Cakes, Icon } from "./icons";
+import { Avatar, Cakes, HelperFace, Icon } from "./icons";
 import { useLive, useTick } from "./live";
 import { Sections } from "./sections";
 import { Slot, T, useSite } from "./site";
@@ -74,8 +74,54 @@ function NextWidget() {
   return <Card className="grid content-start gap-1"><h2 className="text-lg"><T k="timeline.next" /></h2>{next ? <><p className="font-heading text-2xl font-bold">{next.title}</p><p suppressHydrationWarning>{timeOf(next.starts_at)}</p></> : <p><T k="timeline.empty" /></p>}<Link href="/timeline" className="font-bold text-primary underline">See the whole day</Link></Card>;
 }
 export function Announcements() {
-  const { announcements } = useLive().event;
-  return announcements.length ? <ul className="grid gap-2" aria-label="Announcements" aria-live="polite">{announcements.map((a) => <li key={a.id} className="flex items-start gap-3 rounded-control border-2 border-[#0F2A3F] bg-bell px-4 py-3 font-bold text-[#0F2A3F]"><Icon name="bell" size={26} className="bell-swing" /><span className="[overflow-wrap:anywhere]">{a.body}</span></li>)}</ul> : null;
+  return <SpeechList items={useLive().event.announcements} />;
+}
+/** Announcements, each said by one of the organisers' characters. Also used on the welcome page. */
+type Said = { id: number | string; body: string };
+/** The organisers' characters take turns; without any, the Ask Doraemon picture speaks, then the app's own face. */
+function useCast() {
+  const { settings, content } = useSite();
+  return settings.theme.speakers.length ? settings.theme.speakers : content["img.helper_avatar"] ? [content["img.helper_avatar"]] : [];
+}
+function Speaker({ a, cast }: { a: Said; cast: string[] }) {
+  const who = speakerFor(a.id, cast), [broken, setBroken] = useState("");
+  return <>
+    {/* A character picture that was deleted or fails to load falls back to the app's own face. */}
+    <span className="speaker-pop shrink-0">{who && broken !== who ? <img src={imageUrl(who)} alt="" onError={() => setBroken(who)} className="h-16 w-16 rounded-full object-contain" /> : <HelperFace size={64} />}</span>
+    <p className="speech-bubble bubble-pop flex-1 rounded-card border-2 border-[#0F2A3F] bg-bell px-4 py-3 font-bold text-[#0F2A3F] [overflow-wrap:anywhere]">{a.body}</p>
+  </>;
+}
+export function SpeechList({ items }: { items: Said[] }) {
+  const cast = useCast();
+  return items.length ? <ul className="grid gap-3" aria-label="Announcements" aria-live="polite">{items.map((a) => <li key={a.id} className="flex items-end gap-3"><Speaker a={a} cast={cast} /></li>)}</ul> : null;
+}
+/** A new announcement pops up on whichever page the student is on, said by a character, then steps away after a while. */
+export function AnnouncementPop() {
+  const { announcements } = useLive().event, cast = useCast();
+  const [shown, setShown] = useState<Said | null>(null), seenHere = useRef("");
+  useEffect(() => {
+    const newest = announcements.reduce<(typeof announcements)[number] | null>((m, a) => (!m || a.created_at > m.created_at ? a : m), null);
+    // shortcut: remembers only the newest one per browser, so two announcements sent seconds apart pop up as the latest only.
+    if (!newest) return;
+    // Storage can be blocked (private mode, strict settings): then it pops up once per visit instead of once ever.
+    try { if (localStorage.getItem("mp_seen_news") === newest.id) return; localStorage.setItem("mp_seen_news", newest.id); }
+    catch { if (seenHere.current === newest.id) return; }
+    seenHere.current = newest.id;
+    setShown(newest);
+  }, [announcements]);
+  // An announcement the operator clears or undoes leaves the screen at once.
+  const gone = shown && !announcements.some((a) => a.id === shown.id);
+  useEffect(() => { if (gone) setShown(null); }, [gone]);
+  useEffect(() => {
+    if (!shown) return;
+    const t = setTimeout(() => setShown(null), 15_000);
+    return () => clearTimeout(t);
+  }, [shown]);
+  if (!shown) return null;
+  return <div role="status" aria-live="polite" data-testid="announcement-pop" className="fixed bottom-20 left-3 right-24 z-20 flex max-w-md items-end gap-3 drop-shadow-[0_4px_6px_#0F2A3F55] sm:bottom-6">
+    <Speaker a={shown} cast={cast} />
+    <button type="button" onClick={() => setShown(null)} aria-label="Close" className="bubble-pop -ml-11 -mt-3 size-8 shrink-0 self-start rounded-full border-2 border-[#0F2A3F] bg-card text-lg font-bold leading-none text-[#0F2A3F]">×</button>
+  </div>;
 }
 export function Dashboard() {
   const { me, event } = useLive(), { sections, theme } = useSite().settings;

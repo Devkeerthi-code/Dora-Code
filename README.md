@@ -82,7 +82,7 @@ With Resend: `SMTP_PASS` is your Resend API key, and `SMTP_FROM` must be an addr
 ### 7. Deploy on Vercel
 
 1. Push the folder to a GitHub repo and import it in Vercel (framework: Next.js; nothing else to change).
-2. Add every variable from `.env.local` under *Settings → Environment Variables* (Production and Preview). Set `SITE_URL` to the final address, such as `https://magic-pocket.vercel.app`.
+2. Add every variable from `.env.local` under *Settings → Environment Variables* (Production and Preview), except `DATABASE_TRANSPORT`: that one is only for a laptop on a network that blocks the database port, and Vercel reaches Neon directly. Set `SITE_URL` to the final address, such as `https://magic-pocket.vercel.app`.
 3. Set `CRON_SECRET` to a long random text (`openssl rand -hex 32`).
 4. Deploy.
 

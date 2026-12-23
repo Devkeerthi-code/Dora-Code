@@ -2,6 +2,17 @@ import { z } from "zod";
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Colours must look like #1E9BE8.");
 export const FONTS = ["Baloo 2", "Fredoka", "Nunito", "Quicksand", "Poppins", "Comic Neue", "Atkinson Hyperlegible", "Noto Sans"] as const;
+/** Pages that can have their own background, and the paths each one covers. */
+export const BG_PAGES = ["login", "home", "missions", "leaderboard", "gallery", "timeline", "profile", "finale", "screen", "staff"] as const;
+export const BG_PAGE_NAMES: Record<(typeof BG_PAGES)[number], string> = { login: "Login and password pages", home: "Student home", missions: "Missions", leaderboard: "Leaderboard", gallery: "Gallery", timeline: "Timeline", profile: "Profile", finale: "Finale", screen: "Big screen", staff: "Operator, master and mentor pages" };
+export function bgPageFor(path: string): (typeof BG_PAGES)[number] | null {
+  const first = path.split("/")[1] ?? "";
+  if (first === "") return "home";
+  if (["login", "forgot", "reset", "verify", "setup"].includes(first)) return "login";
+  if (first === "task") return "missions";
+  if (first === "operator" || first === "master" || first === "mentor") return "staff";
+  return (BG_PAGES as readonly string[]).includes(first) ? (first as (typeof BG_PAGES)[number]) : null;
+}
 export const PATTERNS = ["sketches", "screentone", "clouds", "dots", "bells", "plain"] as const;
 export const QUESTION_TYPES = ["rating", "single", "multi", "short", "long"] as const;
 export const SECTION_TYPES = ["hero", "announcement", "tasks", "leaderboard", "timeline", "text", "image"] as const;
@@ -14,6 +25,10 @@ export const themeSchema = z.object({
   radius: z.number().min(0).max(40).default(16), pattern: z.enum(PATTERNS).default("sketches"),
   // Organisers' own pictures, shown behind the welcome page. Only uploaded files, never bundled art.
   hero_images: z.array(z.string().regex(/^file:[0-9a-f-]{36}$/)).max(6).default([]),
+  // One full-page background picture per page, from the organisers' uploads; pages without one keep the pattern.
+  backgrounds: z.partialRecord(z.enum(BG_PAGES), z.string().regex(/^file:[0-9a-f-]{36}$/)).default({}),
+  // Organisers' character pictures; one of them "says" each announcement.
+  speakers: z.array(z.string().regex(/^file:[0-9a-f-]{36}$/)).max(8).default([]),
 });
 export const sectionSchema = z.object({
   id: z.string().min(1).max(40), type: z.enum(SECTION_TYPES), visible: z.boolean(),

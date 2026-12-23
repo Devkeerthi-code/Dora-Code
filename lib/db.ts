@@ -2,10 +2,12 @@ import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
+import { connection } from "./db-connect";
 
-const make = () => postgres(process.env.DATABASE_URL!, {
+const link = connection(process.env.DATABASE_URL!);
+const make = () => postgres(link.url, {
   // Neon's pooler runs in transaction mode, which cannot keep prepared statements.
-  prepare: false, max: Number(process.env.DATABASE_POOL_MAX ?? 8), idle_timeout: 20, connect_timeout: 15, onnotice: () => {},
+  prepare: false, max: Number(process.env.DATABASE_POOL_MAX ?? 8), idle_timeout: 20, connect_timeout: 15, onnotice: () => {}, ...link.options,
 });
 const g = globalThis as unknown as { mpSql?: ReturnType<typeof make> };
 const pool = (g.mpSql ??= make());

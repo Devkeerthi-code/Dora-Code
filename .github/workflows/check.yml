@@ -21,6 +21,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - run: node scripts/test-cue-events.cjs && node scripts/test-animation-offline.cjs
       - run: npm run build
       # Add the two admin passwords as repository secrets to have this search for them.
       - run: npm run check:secrets

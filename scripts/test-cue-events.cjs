@@ -8,7 +8,7 @@ assert.deepEqual(changedCues(initial,cueSnapshot(event,me,[])),[]);
 const nextEvent={...event,tasks:[{id:"a",status:"live"}],twists:[{id:"t",fired_at:"today"}],announcements:[{id:"news"}]};
 const nextMe={...me,total:30,badges:[{key:"winner",variant:"gold"}],submissions:[{task_id:"a",status:"graded"}],spins:[{task_id:"a",theme:"retro"}],ticket:{id:"help1",status:"waiting"},checked_in:true};
 const next=cueSnapshot(nextEvent,nextMe,["session1"]);
-assert.deepEqual(changedCues(initial,next),["surprise","approved","mission","badge","session","announcement","theme","checkin","help","reward"]);
+assert.deepEqual(changedCues(initial,next),["surprise","approved","mission","badge","session","theme","checkin","help","reward"]);
 assert.deepEqual(changedCues(next,cueSnapshot(nextEvent,nextMe,["session1"])),[]);
 const final=cueSnapshot({...nextEvent,tasks:[{id:"a",status:"closed"}]},{...nextMe,ticket:{id:"help1",status:"resolved"}},[]);
 assert.deepEqual(changedCues(next,final),["closed","helped"]);

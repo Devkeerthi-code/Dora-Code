@@ -7,6 +7,7 @@ import { markBadgesSeen } from "@/actions/student";
 import { cn } from "@/lib/utils";
 import { AppCues } from "./anim/app-cues";
 import { BadgeIcon } from "./badge";
+import { AnnouncementPop } from "./dashboard";
 import { FinalePopup } from "./finale-popup";
 import { Avatar, Cakes, HelperFace, Icon } from "./icons";
 import { Collar } from "./ring-bell";
@@ -36,12 +37,14 @@ export function StudentShell({ children }: { children: ReactNode }) {
     <footer className="mt-10 bg-primary px-3 pt-4 pb-40 text-center text-sm text-white sm:pb-28"><T k="site.footer" /><form action={logout} className="inline"><button className="ml-3 min-h-11 font-bold underline">Log out</button></form></footer>
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex bg-card shadow-[0_-2px_8px_#0f2a3f26] sm:hidden">{NAV.map(([href, label, icon, tab]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
       className={cn("index-strip grid flex-1 justify-items-center gap-0.5 pt-2.5 pb-1.5 text-xs font-bold", tab)}><Icon name={icon} size={24} />{label}</Link>)}</nav>
-    <Celebrations /><TwistAlert /><AppCues />{me.role === "student" && <FinalePopup />}
+    <Celebrations /><TwistAlert /><AppCues /><AnnouncementPop />{me.role === "student" && <FinalePopup />}
   </div>;
 }
 
 export function Confetti({ n = 46 }: { n?: number }) {
-  const [bits] = useState(() => Array.from({ length: n }, (_, i) => ({ left: `${Math.random() * 100}%`, background: ["var(--primary)", "var(--accent)", "var(--bell)", "var(--door)"][i % 4], "--dx": `${Math.random() * 160 - 80}px`, "--spin": `${Math.random() * 900}deg`, "--time": `${1.4 + Math.random() * 1.4}s` }) as CSSProperties));
+  // Random positions are picked after the page loads, so the server and the browser draw the same (empty) thing first.
+  const [bits, setBits] = useState<CSSProperties[]>([]);
+  useEffect(() => { setBits(Array.from({ length: n }, (_, i) => ({ left: `${Math.random() * 100}%`, background: ["var(--primary)", "var(--accent)", "var(--bell)", "var(--door)"][i % 4], "--dx": `${Math.random() * 160 - 80}px`, "--spin": `${Math.random() * 900}deg`, "--time": `${1.4 + Math.random() * 1.4}s` }) as CSSProperties)); }, [n]);
   return <div aria-hidden="true">{bits.map((style, i) => <span key={i} className="confetti" style={style} />)}</div>;
 }
 
