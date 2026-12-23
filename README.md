@@ -1,5 +1,7 @@
 # Magic Pocket
 
+**Live site:** https://magicpocket.vercel.app (Vercel project `magicpocket`, deploys from `main`).
+
 The event web app for **Dora-Code** (Accelerate RVCE): missions with live timers, AI grading that is kind to beginners, Doracake points, a live leaderboard, "Ask Doraemon", an "I'm stuck" queue, gadget badges, a big-screen view, and an end-of-event finale with result cards and certificates.
 
 Built with Next.js 15 (App Router), TypeScript, Tailwind and **Neon Postgres**. Neon does the work Supabase would have done (see `DECISIONS.md`): logins, live updates (Postgres `LISTEN/NOTIFY` streamed to browsers) and uploaded pictures all live in the one database.
