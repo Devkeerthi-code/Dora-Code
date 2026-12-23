@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Dora-Code • Animation Demo</title>
+<link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="demo-header">
+  <a class="demo-brand" href="#home" aria-label="Dora-Code home"><span class="brand-bell" aria-hidden="true">✦</span><span><b>DORA<span>–</span>CODE</b><small>ACCELERATE RVCE</small></span></a>
+  <nav aria-label="Demo navigation"><button data-tab="home" class="selected">Home</button><button data-tab="leaderboard">Leaderboard</button><button data-tab="timeline">Timeline</button></nav>
+  <div class="header-right"><span class="demo-label">DEMO MODE</span><button class="small-button" id="replay">↻ Replay intro</button><div class="points-pill" aria-label="Doracake points"><span class="cake-icon"></span><b id="points">0</b></div></div>
+</header>
+<main class="demo-main">
+<section class="hero">
+  <div class="hero-copy"><div class="chapter-mark"><span lang="ja">第1話</span> <span>YOUR NEXT ADVENTURE</span></div><h1>HEY, FUTURE<br><em>INVENTOR!</em></h1><p>Get your gadgets ready. Five missions await.</p><span class="hero-note">Dora-Code · Vibe Coding 101</span></div>
+  <img class="hero-dora" src="art/waving.png" alt="Doraemon waving">
+  <div class="hero-bubble">Ready when<br>you are!</div>
+  <div class="hero-effect" aria-hidden="true">やあ！</div>
+</section>
+<div class="dashboard-grid">
+<section class="main-col">
+<div id="home-pane" class="tab-pane">
+  <div class="section-title"><h2>MISSION POCKET <span lang="ja">ミッション</span></h2><span id="mission-progress">0 / 5 COMPLETE</span></div>
+  <article class="mission-card">
+    <div class="mission-content"><div class="mission-top"><span class="pill status" id="mission-status">READY</span><span id="mission-num">MISSION 01</span></div><h3 id="mission-title">The 4D Pocket Blueprint</h3><p id="mission-description">Sketch an idea, then turn it into an AI-assisted prototype.</p><div id="mission-timer">15:00</div><div class="mission-actions"><button id="mission-action" class="action-button">START MISSION <span>→</span></button><button id="next-mission" class="secondary-button" hidden>Next mission →</button></div></div>
+    <div class="mission-illustration"><img id="mission-cast" src="art/dorami.png" alt="Dorami"></div>
+  </article>
+  <div class="section-title journey-title"><h2>YOUR JOURNEY</h2><span>CHAPTERS</span></div>
+  <ol class="journey" id="journey"></ol>
+</div>
+<section id="leaderboard-pane" class="tab-pane panel" hidden><div class="section-title"><h2>GADGET MASTERS</h2><span>EXAMPLE RANKINGS</span></div><ol id="ranking-list"></ol><button class="action-button" data-cue="rank">Preview rank-up reaction</button></section>
+<section id="timeline-pane" class="tab-pane panel" hidden><div class="section-title"><h2>EVENT TIMELINE</h2><span>SAMPLE SCHEDULE</span></div><ol class="timeline"><li><b>00:00</b><span>Welcome &amp; introduction</span></li><li><b>00:20</b><span>The 4D Pocket Blueprint</span></li><li><b>00:50</b><span>The AI Invention Machine</span></li><li><b>01:20</b><span>The Anywhere Door Makeover</span></li><li><b>01:50</b><span>The Mini-Dora Army</span></li><li><b>02:20</b><span>The Time Machine Launch</span></li></ol></section>
+</section>
+<aside class="side-col">
+  <div class="panel progress-panel"><div class="section-title"><h2>GADGET STATUS</h2><span lang="ja">冒険中</span></div><div class="metric-row"><div><small>DORACAKES</small><strong id="points-large">0</strong></div><div><small>MISSIONS</small><strong id="completed-large">0/5</strong></div></div><div class="meter"><span id="progress-fill"></span></div><p id="activity" role="status">Your adventure begins here.</p></div>
+  <div class="panel lab-panel"><div class="section-title"><h2>MANGA DEV-TOOLS</h2><span>PREVIEW</span></div><p>Try the character reactions without live event data.</p><div class="cue-grid"><button data-cue="welcome">Greeting</button><button data-cue="mission">New mission</button><button data-cue="start">Mission start</button><button data-cue="submitted">Submitted</button><button data-cue="approved">Task complete</button><button data-cue="reward">Doracake reward</button><button data-cue="surprise">Surprise twist</button><button data-cue="rank">Rank up</button><button data-cue="encourage">Encouragement</button><button data-cue="guide">Welcome guide</button><button data-cue="session">Session begins</button><button data-cue="badge">Badge unlocked</button><button data-cue="announcement">Announcement</button><button data-cue="theme">Theme unlocked</button><button data-cue="help">Help requested</button><button data-cue="helped">Help resolved</button><button data-cue="checkin">Checked in</button><button data-cue="closed">Mission closed</button><button data-cue="finale">Finale</button></div><button id="reset-demo" class="reset-button">Reset demo progress</button></div>
+</aside>
+</div>
+<footer>Animation prototype · Local demonstration only · No login or participant data is used.</footer>
+</main>
+<div id="opening-host"></div><div id="cue-host"></div>
+<script src="experience.js"></script><script src="demo.js"></script>
+</body>
+</html>

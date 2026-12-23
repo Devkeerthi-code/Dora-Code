@@ -7,6 +7,7 @@ import { isOpen } from "@/lib/time";
 import type { Answers, TaskField } from "@/lib/types";
 import { imageUrl } from "@/lib/utils";
 import { ISSUES, SPIN_THEMES } from "@/lib/wheel";
+import { cue } from "./anim/popups";
 import { Countdown, useStatus } from "./dashboard";
 import { Helper } from "./helper";
 import { Cakes, Icon } from "./icons";
@@ -40,7 +41,7 @@ function SubmitForm({ task, onDraft }: { task: PublicTask; onDraft: (d: string) 
     // Slow or dropped Wi-Fi: try three times before giving up. Sending the same work twice is harmless.
     for (let i = 0; i < 3; i++) {
       const r = await fetch("/api/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task_id: task.id, answers }) }).catch(() => null);
-      if (r?.ok) { setState({ saved: true }); await refreshMe(); return; }
+      if (r?.ok) { setState({ saved: true }); cue("submitted"); await refreshMe(); return; }
       if (r && r.status < 500) return setState({ error: (await r.json().catch(() => null))?.error ?? "Something went wrong. Try again." });
       await new Promise((ok) => setTimeout(ok, 1000 * (i + 1)));
     }

@@ -3,6 +3,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { completeSetup, requestReset, resetPassword } from "@/actions/account";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { cueNextPage } from "./anim/popups";
 import { Avatar, GADGETS } from "./icons";
 import { Collar } from "./ring-bell";
 import { CelHero } from "./cel-hero";
@@ -48,7 +49,7 @@ export function LoginForm() {
     e.preventDefault(); setState({ busy: true });
     const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) }).catch(() => null);
     const d = await r?.json().catch(() => null);
-    if (r?.ok) location.href = d.next; else setState({ error: d?.error ?? "We couldn't reach the server. Check your internet and try again." });
+    if (r?.ok) { cueNextPage("welcome"); location.href = d.next; } else setState({ error: d?.error ?? "We couldn't reach the server. Check your internet and try again." });
   }
   return <form onSubmit={submit} className="grid gap-4">
     <Field label={<T k="login.email" />} help={<T k="login.email_help" />}>{(f) => <Input {...f} type="email" autoComplete="username" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>

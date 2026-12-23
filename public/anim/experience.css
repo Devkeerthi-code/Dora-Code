@@ -1,0 +1,158 @@
+@font-face{font-family:DCBangers;src:url(Bangers-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:DCNunito;src:url(Nunito-Regular.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:DCNunito;src:url(Nunito-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:DCBaloo;src:url(Baloo-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+.dc-opening,.dc-toast,.dc-replay{--dc-ink:#182b3e;--dc-blue:#099bd4;--dc-yellow:#ffd32b;--dc-pink:#ee76af;--dc-paper:#fff9e9;font-family:DCNunito,Arial,sans-serif;color:var(--dc-ink);line-height:1.3}
+.dc-opening *,.dc-toast *{box-sizing:border-box}
+.dc-opening button,.dc-replay{font:700 15px DCNunito,Arial,sans-serif;cursor:pointer;color:var(--dc-ink)}
+.dc-opening button:focus-visible,.dc-replay:focus-visible{outline:3px solid #fff;outline-offset:5px;box-shadow:0 0 0 6px #1765a8}
+.dc-opening{position:fixed;inset:0;z-index:9999;isolation:isolate;overflow:hidden;background:#a2dff5;width:100%;height:100%;height:100dvh}
+.dc-backdrop,.dc-grain,.dc-scene,.dc-warp{position:absolute;inset:0}
+.dc-backdrop{background:#a0d8ef url(art/house.png) 50% 50%/cover no-repeat;animation:dc-camera 10s cubic-bezier(.16,1,.3,1) both;will-change:transform}
+.dc-grain{pointer-events:none;opacity:.25;background:repeating-linear-gradient(0deg,transparent 0 3px,#fff3 4px,transparent 5px);z-index:12;mix-blend-mode:soft-light}
+.dc-stage-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(16px,3.3vw,48px);z-index:30;pointer-events:none}
+.dc-studiomark{border:2px solid var(--dc-ink);padding:8px 12px;background:var(--dc-paper);box-shadow:3px 3px 0 var(--dc-ink);transform:rotate(-2deg);display:grid}
+.dc-studiomark>span{font:clamp(18px,2.1vw,30px)/1 DCBangers,sans-serif;letter-spacing:.08em;color:#08749d}
+.dc-studiomark small{font-size:9px;font-weight:700;letter-spacing:.12em}
+.dc-skip,.dc-sound{pointer-events:auto;border:2px solid var(--dc-ink);background:#fffdf4;padding:10px 14px;border-radius:5px;box-shadow:3px 3px 0 var(--dc-ink)}
+.dc-skip span{padding-left:5px}
+.dc-sound{position:absolute;bottom:16px;right:18px;z-index:30;font-size:12px!important}
+.dc-opening[data-phase=final] .dc-sound{bottom:18px}
+.dc-scene{display:none;overflow:hidden}
+.dc-opening[data-phase=town] .dc-town,.dc-opening[data-phase=greeting] .dc-greeting,.dc-opening[data-phase=interrupt] .dc-interrupt,.dc-opening[data-phase=rescue] .dc-rescue,.dc-opening[data-phase=final] .dc-final{display:block}
+.dc-town{background:linear-gradient(90deg,#10323b32,transparent 80%)}
+.dc-chapter{position:absolute;top:32%;left:7%;width:min(560px,86vw);padding:clamp(20px,4vw,40px);color:var(--dc-ink);background:#fff9e9f5;border:3px solid var(--dc-ink);box-shadow:9px 9px 0 #19394e;transform:rotate(-2deg);animation:dc-card .65s cubic-bezier(.18,.8,.25,1.2) both}
+.dc-chapter-tag{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-weight:700;font-family:"Noto Sans CJK JP","Yu Gothic",DCNunito,sans-serif;font-size:clamp(12px,1.5vw,17px);letter-spacing:.04em}
+.dc-chapter-tag span{font:14px DCBangers,sans-serif;letter-spacing:.12em;border-left:1px solid currentColor;padding-left:10px}
+.dc-chapter h2{font:900 clamp(36px,6.2vw,82px)/1.25 "Noto Sans CJK JP","Yu Gothic",sans-serif;color:#1284af;margin:10px 0 0;letter-spacing:-.05em}
+.dc-chapter p{font:clamp(25px,4vw,46px)/1 DCBangers,sans-serif;margin:12px 0 4px;letter-spacing:.04em}
+.dc-chapter-rule{width:84px;height:7px;background:#f4cb28;border:1px solid var(--dc-ink);margin:18px 0 10px}
+.dc-chapter small{font-size:14px;font-weight:700}
+.dc-town-corner{position:absolute;bottom:5%;left:7%;color:#fff;font-weight:700;text-shadow:0 2px 3px #182b3e;font-size:14px}
+.dc-town-corner i{display:inline-block;width:20px;height:1px;background:white;vertical-align:middle;margin:0 5px}
+.dc-flying,.dc-landing,.dc-gian,.dc-dora-reaction,.dc-dorami{position:absolute;filter:drop-shadow(0 13px 4px #17374730)}
+.dc-flying img,.dc-landing img,.dc-gian img,.dc-dora-reaction img,.dc-dorami img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+.dc-flying{width:clamp(150px,26vw,330px);height:58%;left:20%;bottom:7%;animation:dc-fly 1.48s cubic-bezier(.28,.58,.33,1) both}
+.dc-landing{width:clamp(180px,29vw,370px);height:59%;bottom:7%;left:18%;transform-origin:bottom center;animation:dc-land 2s 1.45s both}
+.dc-dialogue{position:absolute;background:#fffef8;border:3px solid var(--dc-ink);padding:20px 24px;border-radius:24px 24px 24px 5px;box-shadow:6px 6px 0 #172d3e;max-width:min(420px,83vw);width:max-content;z-index:4}
+.dc-dialogue:after{content:"";position:absolute;bottom:-16px;left:27px;width:24px;height:24px;background:#fffef8;border-right:3px solid var(--dc-ink);border-bottom:3px solid var(--dc-ink);transform:rotate(45deg)}
+.dc-dialogue strong{display:inline-block;background:#ffd32b;border:2px solid var(--dc-ink);padding:4px 12px;margin:-34px 0 6px -9px;font:22px/1 DCBangers,sans-serif;letter-spacing:.04em;transform:rotate(-2deg)}
+.dc-dialogue p{font:700 clamp(16px,2.1vw,25px)/1.37 DCNunito,sans-serif;margin:0}
+.dc-greet-bubble{left:48%;top:32%;animation:dc-bubble .5s 1.48s both}
+.dc-greet-sfx{position:absolute;left:12%;top:17%;font:900 clamp(32px,6vw,90px)/1 "Noto Sans CJK JP","Yu Gothic",sans-serif;color:#ffd52d;-webkit-text-stroke:3px var(--dc-ink);paint-order:stroke fill;transform:rotate(-13deg);animation:dc-bubble .55s 1.4s both}
+.dc-comic-back{position:absolute;inset:0;background:radial-gradient(#142b3b35 1px,transparent 1.6px) 0 0/10px 10px,#f7d944;clip-path:polygon(0 0,100% 0,100% 100%,20% 100%);animation:dc-panel .35s ease-out both}
+.dc-speedlines{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 65% 57%,transparent 0 7deg,#152e40 7.2deg 7.6deg,transparent 7.8deg 12deg);mask-image:radial-gradient(ellipse at 57% 55%,transparent 35%,#000 95%);opacity:.55;animation:dc-burst .6s ease-out both}
+.dc-gian{height:66%;width:clamp(180px,38vw,510px);right:11%;bottom:2%;animation:dc-slam .52s cubic-bezier(.13,1.3,.38,1) both;transform-origin:center bottom}
+.dc-impact{position:absolute;top:12%;right:14%;font:900 clamp(42px,9vw,130px)/1 "Noto Sans CJK JP","Yu Gothic",sans-serif;color:#fff83f;-webkit-text-stroke:5px #172b3d;paint-order:stroke fill;text-shadow:5px 7px 0 #e74e40;transform:rotate(-9deg);animation:dc-burst .45s .2s both}
+.dc-gian-bubble{top:40%;left:8%;animation:dc-bubble .35s .25s both}
+.dc-dora-reaction{height:36%;width:26%;left:8%;bottom:0;animation:dc-shock .6s .55s both}
+.dc-reaction-bubble{top:64%;left:32%;max-width:min(315px,65vw);padding:13px 16px;animation:dc-bubble .35s .9s both}
+.dc-reaction-bubble p{font-size:clamp(14px,1.5vw,20px)}
+.dc-rescue-panel{position:absolute;inset:0;background:radial-gradient(#fff8 1.5px,transparent 2px) 0 0/12px 12px,#44bfe8;clip-path:polygon(30% 0,100% 0,100% 100%,0 100%);animation:dc-panel .4s both}
+.dc-dorami{width:clamp(200px,40vw,550px);height:65%;right:13%;bottom:6%;animation:dc-swoop 1s cubic-bezier(.17,.9,.3,1) both}
+.dc-tech-bubble{left:12%;top:34%;animation:dc-bubble .4s .5s both}
+.dc-sparkle-text{position:absolute;right:9%;top:17%;color:#fff4b0;font:900 clamp(32px,6vw,85px)/1 "Noto Sans CJK JP","Yu Gothic",sans-serif;-webkit-text-stroke:4px var(--dc-ink);paint-order:stroke fill;transform:rotate(-10deg);animation:dc-bubble .4s .55s both}
+.dc-final{background:linear-gradient(90deg,#fdf4d6eb 0%,#fffae6ed 37%,#fff0 70%);animation:dc-fade .55s both}
+.dc-final-content{position:absolute;inset:14% 5% 8%;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:1%}
+.dc-title-block{position:relative;z-index:7;animation:dc-title .65s cubic-bezier(.17,.8,.3,1.2) both}
+.dc-title-block .dc-chapter-tag{color:#23516b}
+.dc-title-block h1{font:clamp(62px,9.2vw,158px)/.95 DCBangers,sans-serif;letter-spacing:.005em;margin:12px 0;white-space:nowrap;-webkit-text-stroke:clamp(3px,.5vw,7px) var(--dc-ink);paint-order:stroke fill;text-shadow:5px 7px 0 #182b3e;transform:rotate(-3deg);width:max-content;max-width:100%}
+.dc-title-block h1 span:first-child{color:#0a9ed8}.dc-title-block h1 span:last-child{color:#ffcb27}.dc-title-block h1 i{font-style:normal;color:#fff}
+.dc-title-sub{font:900 clamp(18px,2.6vw,36px)/1.2 "Noto Sans CJK JP","Yu Gothic",sans-serif;color:#e45073;margin:15px 0 6px}
+.dc-title-block p{font:700 clamp(26px,3.4vw,48px)/1.08 DCBaloo,DCNunito,sans-serif;margin:15px 0 22px}
+.dc-enter{display:flex;gap:25px;align-items:center;justify-content:space-between;border:3px solid var(--dc-ink);box-shadow:5px 5px 0 var(--dc-ink);border-radius:7px;background:#ffd32b;font:clamp(20px,2.5vw,30px)/1 DCBangers,sans-serif!important;letter-spacing:.04em;padding:14px 24px;transition:transform .17s,box-shadow .17s}
+.dc-enter:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--dc-ink)}
+.dc-enter span{font:700 22px DCNunito,sans-serif}
+.dc-door-zone{position:relative;height:100%;display:grid;place-items:center;min-width:0;animation:dc-door-drop .75s .2s both}
+.dc-door-glow{position:absolute;width:min(90%,460px);aspect-ratio:1;background:radial-gradient(#fff9e8a8,#ffcc7a44 48%,transparent 70%);pointer-events:none;animation:dc-glow 3s ease-in-out infinite alternate}
+.dc-door{width:min(45%,calc(55dvh * .6));min-width:118px;aspect-ratio:215/359;position:relative;border:0;background:transparent;padding:0;perspective:850px;filter:drop-shadow(5px 10px 0 #233b4266);transform-origin:center bottom;transition:transform .25s}
+.dc-door:hover{transform:translateY(-5px) rotate(-1deg)}
+.dc-door-base,.dc-portal,.dc-door-leaf{position:absolute;display:block}
+.dc-door-base{inset:0;background:url(art/door-reference.png) 54.71% 50%/425.58% 121.17% no-repeat;clip-path:polygon(1% 0,99% 0,99% 5.3%,96% 6.5%,94% 7%,94% 92%,99% 97%,100% 100%,90% 100%,88% 98%,12% 98%,10% 100%,0 100%,1% 97%,6% 92%,6% 7%,3% 6%,1% 4%)}
+.dc-portal,.dc-door-leaf{left:12.6%;right:11.4%;top:9.75%;bottom:11.2%}
+.dc-portal{background:#5bc8e8 url(art/house-alt.png) center/cover;border:2px solid #182b3e;overflow:hidden}
+.dc-portal span{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,#fff0 0 14deg,#fff8 15deg 16deg,#fff0 18deg 24deg);animation:dc-spin 4s linear infinite}
+.dc-door-leaf{background:url(art/door-reference.png) 54.6% 48.99%/557.93% 152.1% no-repeat;border:1px solid #28202d;transform-origin:0% 50%;transition:transform .88s cubic-bezier(.3,.7,.25,1);backface-visibility:hidden}
+.dc-door-label{position:absolute;bottom:7%;left:50%;transform:translateX(-50%) rotate(-2deg);white-space:nowrap;background:#fffdf3;border:2px solid var(--dc-ink);font:clamp(12px,1.6vw,19px)/1 DCBangers,sans-serif;padding:7px 13px;box-shadow:3px 3px 0 var(--dc-ink);letter-spacing:.08em;pointer-events:none}
+.dc-door-label b{font:700 18px DCNunito,sans-serif}
+.dc-final-dora{position:absolute;width:35%;height:48%;bottom:3%;right:-4%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 5px 2px #192b3e40);animation:dc-float 2.5s ease-in-out infinite alternate;pointer-events:none}
+.dc-final-mini{position:absolute;right:0;bottom:52%;font:700 clamp(12px,1.6vw,20px)/1.1 DCNunito,sans-serif;padding:9px 12px;background:white;border:2px solid var(--dc-ink);border-radius:17px 17px 4px 17px;box-shadow:3px 3px 0 var(--dc-ink);transform:rotate(2deg);pointer-events:none}
+.dc-warp{opacity:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 67% 53%,#fff 0 1deg,#5ecfe8 2deg 6deg,#fff 7deg 8deg,#fff1 9deg 14deg);z-index:20;transform:scale(.2)}
+.dc-entering .dc-door-leaf{transform:rotateY(-110deg)}
+.dc-entering .dc-final-content{animation:dc-zoom 1.5s cubic-bezier(.5,0,.5,1) both}
+.dc-entering .dc-warp{animation:dc-warp 1.5s ease-in both}
+.dc-entering .dc-title-block,.dc-entering .dc-door-label,.dc-entering .dc-final-mini{opacity:0;transition:opacity .35s}
+.dc-episode-progress{position:absolute;bottom:0;height:6px;left:0;right:0;background:#fff7;z-index:25}
+.dc-episode-progress span{display:block;height:100%;background:#ffcd2d;width:100%;transform:scaleX(0);transform-origin:left;animation:dc-progress 10s linear forwards}
+.dc-replay{position:fixed;bottom:10px;left:10px;z-index:45;background:#fff9e9;border:2px solid #182b3e;box-shadow:3px 3px 0 #182b3e;border-radius:6px;padding:9px 13px;color:#182b3e}
+.dc-toast{position:fixed;z-index:90;left:18px;bottom:24px;width:min(455px,calc(100vw - 36px));min-height:142px;display:grid;grid-template-columns:36% 1fr;align-items:end;pointer-events:none;animation:dc-toast-in 4.2s cubic-bezier(.2,.9,.25,1) both;isolation:isolate}
+.dc-toast-art{position:relative;height:clamp(140px,22vw,205px);z-index:3;display:flex;align-items:flex-end;justify-content:center;margin-right:-12px}
+.dc-toast-art img{max-width:100%;width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(3px 4px 0 #16283b25);animation:dc-toast-actor .52s .02s both}
+.dc-toast-burst{position:absolute;inset:5% -10% 0;background:#ffd32b;clip-path:polygon(50% 0,62% 25%,89% 8%,84% 36%,100% 45%,79% 61%,94% 91%,65% 81%,50% 100%,31% 79%,3% 92%,18% 62%,0 49%,24% 33%,11% 8%,39% 25%);z-index:-1;transform:rotate(-7deg);animation:dc-burst .5s both}
+.dc-toast-copy{background:#fffdf3;border:3px solid #182b3e;border-radius:9px;box-shadow:5px 5px 0 #182b3e;padding:17px 12px 17px 18px;min-height:108px;margin-bottom:10px;position:relative;z-index:1}
+.dc-toast-copy:before{content:"";position:absolute;left:-15px;bottom:20px;width:22px;height:22px;transform:rotate(45deg);background:#fffdf3;border-left:3px solid #182b3e;border-bottom:3px solid #182b3e}
+.dc-toast-jp{color:#e9435d;font:900 13px "Noto Sans CJK JP","Yu Gothic",DCNunito,sans-serif}
+.dc-toast-copy h3{font:clamp(21px,3vw,29px)/1 DCBangers,sans-serif;color:#087ba9;margin:4px 0 7px;letter-spacing:.04em}
+.dc-toast-copy p{font:700 14px/1.35 DCNunito,sans-serif;margin:0}
+.dc-toast-progress{position:absolute;bottom:14px;left:40%;right:5%;height:3px;background:#f0ba30;z-index:2;transform-origin:left;animation:dc-countdown 4.2s linear both}
+.dc-cue-surprise .dc-toast-burst{background:#f64f68}.dc-cue-reward .dc-toast-burst{background:#ffd32b}.dc-cue-encourage .dc-toast-burst{background:#f5a5cf}.dc-cue-mission .dc-toast-burst{background:#58d0f3}
+@keyframes dc-camera{from{transform:scale(1.14) translate(2%,1%)}to{transform:scale(1.02) translate(0,0)}}
+@keyframes dc-card{from{opacity:0;transform:translateY(28px) rotate(-5deg) scale(.94)}to{opacity:1;transform:translateY(0) rotate(-2deg) scale(1)}}
+@keyframes dc-fly{0%{transform:translate(-120vw,-42vh) rotate(-19deg) scale(.48);opacity:0}15%{opacity:1}45%{transform:translate(-11vw,-34vh) rotate(10deg) scale(.73)}83%{opacity:1;transform:translate(4vw,-4vh) rotate(-5deg) scale(1)}100%{transform:translate(0,0) rotate(0) scale(.9);opacity:0}}
+@keyframes dc-land{0%{opacity:0;transform:translateY(-18px) scale(.95)}8%{opacity:1;transform:translateY(0) scale(1.05,.94)}25%{opacity:1;transform:translateY(-12px) scale(.98,1.02)}40%,100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dc-bubble{from{opacity:0;transform:translateY(15px) scale(.82) rotate(-4deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes dc-panel{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@keyframes dc-burst{from{opacity:0;scale:1.65}to{opacity:1;scale:1}}
+@keyframes dc-slam{from{transform:translateX(100%) rotate(22deg)}65%{transform:translateX(-6%) rotate(-6deg)}to{transform:translateX(0) rotate(0)}}
+@keyframes dc-shock{from{transform:translateY(150%)}65%{transform:translateY(-12%) rotate(-8deg)}to{transform:translateY(0) rotate(-4deg)}}
+@keyframes dc-swoop{from{transform:translate(80%,-150%) rotate(15deg) scale(.7)}65%{transform:translate(-4%,-5%) rotate(-7deg)}to{transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes dc-fade{from{opacity:0}to{opacity:1}}
+@keyframes dc-title{from{opacity:0;transform:translateX(-8%) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes dc-door-drop{from{opacity:0;transform:translateY(-14%) scale(.94)}65%{opacity:1;transform:translateY(2%) scale(1.02)}to{opacity:1;transform:none}}
+@keyframes dc-float{to{transform:translateY(-6px) rotate(1deg)}}
+@keyframes dc-glow{to{scale:1.15;opacity:.7}}
+@keyframes dc-spin{to{transform:rotate(360deg)}}
+@keyframes dc-progress{to{transform:scaleX(1)}}
+@keyframes dc-zoom{0%,35%{transform:scale(1);transform-origin:76% 50%}100%{transform:scale(6);transform-origin:76% 50%}}
+@keyframes dc-warp{0%,42%{opacity:0;transform:scale(.3)}72%{opacity:.8;transform:scale(1.4)}100%{opacity:1;background:#fff;transform:scale(2)}}
+@keyframes dc-toast-in{0%{opacity:0;transform:translateY(120%)}10%{opacity:1;transform:translateY(-4%)}17%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(125%)}}
+@keyframes dc-toast-actor{from{transform:translateY(30%) rotate(-8deg)}70%{transform:translateY(-7%) rotate(2deg)}to{transform:none}}
+@keyframes dc-countdown{to{transform:scaleX(0)}}
+@media(max-width:720px){
+.dc-stage-top{padding:12px}.dc-studiomark{padding:6px 9px}.dc-skip{padding:7px 10px}
+.dc-chapter{top:29%;padding:22px}.dc-town-corner{bottom:11%}
+.dc-flying,.dc-landing{left:8%;width:55%;height:48%;bottom:9%}.dc-greet-sfx{left:7%;top:16%}.dc-greet-bubble{top:22%;left:auto;right:6%;width:80%}
+.dc-gian{right:1%;bottom:2%;height:53%;width:62%}.dc-impact{top:15%;right:6%}.dc-gian-bubble{top:30%;left:6%;width:82%}
+.dc-dora-reaction{width:32%;height:28%;bottom:4%;left:1%}.dc-reaction-bubble{top:55%;left:7%;max-width:60%;padding:10px 12px}
+.dc-dorami{right:7%;bottom:8%;height:54%;width:71%}.dc-tech-bubble{top:25%;left:7%;width:80%}.dc-sparkle-text{top:15%;right:7%}
+.dc-final{background:linear-gradient(180deg,#fff9e5e8 0%,#fff3dbd6 34%,#fff0 75%)}
+.dc-final-content{inset:13% 5% 8%;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:0;align-items:start}
+.dc-title-block{text-align:center}.dc-title-block .dc-chapter-tag{justify-content:center;font-size:11px}.dc-title-block .dc-chapter-tag span{font-size:11px}
+.dc-title-block h1{font-size:clamp(59px,15vw,104px);margin:6px auto 7px;max-width:100%}
+.dc-title-sub{font-size:19px;margin:9px 0 3px}.dc-title-block p{font-size:24px;margin:5px 0 10px}.dc-title-block p br{display:none}
+.dc-enter{margin:auto;padding:10px 16px;font-size:20px!important}
+.dc-door-zone{height:100%;min-height:0;padding-bottom:16px}.dc-door{width:min(42%,calc(37dvh * .6));min-width:94px;max-height:78%}
+.dc-door-label{bottom:2%;font-size:12px}.dc-final-dora{width:29%;height:54%;right:0%;bottom:3%}.dc-final-mini{right:0;bottom:58%;font-size:11px;padding:7px;max-width:29%}
+.dc-sound{bottom:11px;right:10px;padding:5px 8px}
+.dc-toast{bottom:76px;left:8px;width:min(410px,calc(100vw - 16px));grid-template-columns:32% 1fr}.dc-toast-art{height:146px}.dc-toast-copy{padding:12px 10px 13px 15px}.dc-toast-copy p{font-size:13px}
+}
+@media(max-height:510px) and (min-width:721px){.dc-final-content{inset:18% 5% 5%}.dc-title-block h1{font-size:clamp(60px,8vw,100px)}.dc-title-sub{font-size:20px;margin:5px 0}.dc-title-block p{font-size:26px;margin:6px 0 10px}.dc-door-label{bottom:0}}
+@media(prefers-reduced-motion:reduce){.dc-opening *,.dc-opening,.dc-toast,.dc-toast *{animation:none!important;transition:none!important}.dc-opening[data-phase=final] .dc-final{opacity:1}.dc-episode-progress span{transform:scaleX(1)}}
+/* These two supplied screenshots are presented as cropped manga cels rather
+   than enlarged hero artwork. The source files remain unmodified. */
+.dc-cue-submitted .dc-toast-art img,.dc-cue-closed .dc-toast-art img{width:auto;height:100%;aspect-ratio:291/338;object-fit:fill;clip-path:polygon(24% 12%,39% 16%,48% 11%,61% 10%,70% 14%,78% 15%,82% 11%,93% 14%,88% 24%,70% 39%,67% 49%,73% 68%,70% 91%,65% 96%,58% 92%,50% 65%,45% 74%,39% 73%,35% 66%,38% 51%,31% 41%,20% 29%,13% 25%,12% 15%)}
+.dc-cue-rank .dc-toast-art img,.dc-cue-announcement .dc-toast-art img,.dc-cue-theme .dc-toast-art img{width:auto;height:100%;aspect-ratio:246/467;object-fit:fill;clip-path:polygon(36% 1%,54% 7%,90% 15%,90% 28%,87% 32%,81% 38%,91% 46%,95% 51%,84% 59%,80% 70%,77% 83%,86% 95%,81% 100%,35% 100%,33% 94%,42% 90%,43% 73%,38% 66%,30% 46%,22% 44%,22% 37%,13% 34%,6% 29%,9% 24%,22% 25%,31% 29%,38% 20%,40% 17%,28% 18%,41% 11%,27% 8%,36% 7%)}
+/* The supplied startled pose has generous transparent margins. Frame its
+   character area and turn it toward Gian; the source artwork stays intact. */
+.dc-dora-reaction img{position:absolute;left:50%;bottom:-26%;width:auto;max-width:none;height:137%;object-fit:contain;clip-path:inset(2% 2% 17% 2%);transform:translateX(-50%) scaleX(-1)}
+.dc-dora-reaction::after{content:"!?";position:absolute;left:12%;top:-8%;color:#f34d5e;font:clamp(34px,5vw,70px)/1 DCBangers,sans-serif;-webkit-text-stroke:3px #182b3e;paint-order:stroke fill;text-shadow:2px 3px 0 #fff;transform:rotate(-18deg);animation:dc-burst .38s .64s both}
+@media(max-width:720px){.dc-dora-reaction img{left:59%;bottom:-14%;height:115%;max-height:73vw}.dc-dora-reaction::after{left:4%;top:0;font-size:36px}}
+
+/* A compact soundtrack switch outside the existing page layout. */
+.dc-bgm{position:fixed;right:12px;bottom:92px;z-index:19;min-width:64px;min-height:40px;padding:7px 10px;border:2px solid #182b3e;border-radius:9px;background:#fff9e9;color:#182b3e;font:800 12px DCNunito,system-ui,sans-serif;box-shadow:3px 3px 0 #182b3e;cursor:pointer}
+.dc-bgm[aria-pressed=true]{background:#dff6ff;color:#075d80}
+.dc-bgm:focus-visible{outline:3px solid #099bd4;outline-offset:3px}
+@media(max-width:640px){.dc-bgm{bottom:151px;right:9px}}
+.dc-cue-session .dc-toast-burst,.dc-cue-guide .dc-toast-burst,.dc-cue-badge .dc-toast-burst,.dc-cue-help .dc-toast-burst{background:#f3a9ce}
+.dc-cue-announcement .dc-toast-burst,.dc-cue-theme .dc-toast-burst{background:#81dca5}
+.dc-cue-helped .dc-toast-burst,.dc-cue-approved .dc-toast-burst,.dc-cue-checkin .dc-toast-burst{background:#ffda55}

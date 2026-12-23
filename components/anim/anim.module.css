@@ -1,0 +1,8 @@
+/* The shared animation stylesheet lives in public/anim/experience.css. */
+.replay { position:fixed; left:10px; bottom:10px; z-index:45; min-height:40px; padding:6px 14px; border:2px solid #182b3e; border-radius:6px; box-shadow:3px 3px 0 #182b3e; background:#fff9e9; color:#182b3e; font:700 13px system-ui,sans-serif; }
+
+/* Visible only on the explicitly requested development test route. */
+.testPanel{position:fixed;right:12px;top:25%;z-index:35;width:154px;display:grid;gap:7px;padding:10px;background:#fff9e9;border:2px solid #182b3e;border-radius:7px;box-shadow:3px 3px 0 #182b3e;color:#182b3e;font:700 13px system-ui,sans-serif}
+.testPanel small{font-size:10px;color:#526076}
+.testPanel select,.testPanel button{width:100%;min-height:36px;border:2px solid #182b3e;border-radius:5px;background:white;color:#182b3e;padding:4px}
+.testPanel button{background:#ffd32b;cursor:pointer}

@@ -15,6 +15,8 @@ let student: Page, friend: Page, operator: Page;
 
 async function open(browser: Browser, wide = false) {
   const p = await (await browser.newContext(wide ? { viewport: { width: 1280, height: 900 } } : {})).newPage();
+  // The opening animation has its own test below; the rest of the day starts with it already seen.
+  await p.addInitScript(() => sessionStorage.setItem("mp_intro_seen", "1"));
   p.on("pageerror", (e) => errors.push(`${p.url()} ${e.message.slice(0, 200)}`));
   return p;
 }
@@ -40,6 +42,19 @@ const yes = (p: Page) => p.getByRole("dialog").getByRole("button", { name: /^Yes
 
 test.beforeAll(async ({ browser }) => { [student, friend, operator] = [await open(browser), await open(browser), await open(browser, true)]; });
 test.afterAll(() => sql.end());
+
+test("the opening plays once, can be skipped and replayed, and its door leads to login", async ({ browser }) => {
+  const p = await (await browser.newContext()).newPage();
+  p.on("pageerror", (e) => errors.push(e.message.slice(0, 200)));
+  await p.goto("/login");
+  await p.getByRole("button", { name: "Skip intro" }).click();
+  await expect(p.getByLabel(/email/i)).toBeVisible();
+  await p.reload();
+  await p.getByRole("button", { name: /Replay intro/ }).click();
+  await p.getByRole("button", { name: "Enter Event" }).click({ timeout: 20_000 });
+  await expect(p.getByRole("dialog", { name: /opening/ })).toHaveCount(0);
+  await p.close();
+});
 
 test("the operator uploads registrations", async () => {
   await login(operator, "operator@example.com", process.env.E2E_PASSWORD!);
@@ -87,6 +102,7 @@ test("a released mission appears without refreshing", async () => {
   await operator.getByLabel("Minutes on the timer").fill("20");
   await operator.getByRole("button", { name: "Release to everyone now" }).click();
   await expect(student.getByTestId("live-task")).toContainText("The 4D Pocket Blueprint");
+  await expect(student.getByTestId("cue")).toContainText("Your next mission has arrived!", { timeout: 12_000 });
   await expect(student.getByTestId("countdown")).toHaveText(/^(20:00|19:\d\d)$/);
   await shot(student, "home-live");
 });
@@ -152,6 +168,7 @@ test("a draft survives a reload, and submitting is graded", async () => {
   await expect(student.getByLabel(/What is your gadget/)).toHaveValue("A hat that reads homework aloud.");
   await student.locator("form button[type=submit]").last().click();
   await expect(student.getByTestId("submitted")).toBeVisible();
+  await expect(student.getByTestId("cue")).toContainText("Mission submitted!", { timeout: 12_000 });
   expect(await putBadgesAway(student)).toEqual(expect.arrayContaining(["4D Pocket Keeper", "Nobita Never Gives Up"]));
   await shot(student, "task-submitted");
 });
@@ -163,6 +180,7 @@ test("the operator approves the AI grade, and the student and leaderboard update
   await shot(operator, "op-monitor");
   await operator.getByRole("button", { name: "Approve all AI grades" }).click();
   await expect(student.getByTestId("feedback")).toContainText("Ooh, what a clever gadget!");
+  await expect(student.getByTestId("cue")).toContainText("Your work has been marked", { timeout: 12_000 });
   await expect(student.getByTestId("feedback")).toContainText("74"); // 20 + 45 + 9, the speed bonus comes later
   await student.goto("/leaderboard");
   await expect(student.getByTestId("my-rank")).toContainText("74", { timeout: 15_000 });
@@ -197,6 +215,7 @@ test("a twist pops up and pays its bonus", async () => {
   await yes(operator);
   const alert = student.getByRole("dialog", { name: "Gadget Malfunction!" });
   await expect(alert).toContainText("Gian overwrote your blueprint!");
+  await expect(student.getByTestId("cue")).toContainText("my turn now", { timeout: 12_000 });
   await shot(student, "twist", false);
   await alert.getByRole("link", { name: "Go to the mission" }).click();
   await student.getByLabel("How did you fix it?").fill("I used the commit history to go back.");

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { logout } from "@/actions/account";
 import { markBadgesSeen } from "@/actions/student";
 import { cn } from "@/lib/utils";
+import { AppCues } from "./anim/app-cues";
 import { BadgeIcon } from "./badge";
 import { FinalePopup } from "./finale-popup";
 import { Avatar, Cakes, HelperFace, Icon } from "./icons";
@@ -35,7 +36,7 @@ export function StudentShell({ children }: { children: ReactNode }) {
     <footer className="mt-10 bg-primary px-3 pt-4 pb-40 text-center text-sm text-white sm:pb-28"><T k="site.footer" /><form action={logout} className="inline"><button className="ml-3 min-h-11 font-bold underline">Log out</button></form></footer>
     <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 flex bg-card shadow-[0_-2px_8px_#0f2a3f26] sm:hidden">{NAV.map(([href, label, icon, tab]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
       className={cn("index-strip grid flex-1 justify-items-center gap-0.5 pt-2.5 pb-1.5 text-xs font-bold", tab)}><Icon name={icon} size={24} />{label}</Link>)}</nav>
-    <Celebrations /><TwistAlert />{me.role === "student" && <FinalePopup />}
+    <Celebrations /><TwistAlert /><AppCues />{me.role === "student" && <FinalePopup />}
   </div>;
 }
 

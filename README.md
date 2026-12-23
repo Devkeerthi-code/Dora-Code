@@ -179,3 +179,58 @@ k6 run -e BASE=https://<preview>.vercel.app -e LOAD_PASSWORD=<same> load-test/k6
 ```
 
 It fails if 95% of page and data requests take longer than 1.5 s, submits longer than 2.5 s, or more than 1% of checks fail. Raise `LOGIN_IP_LIMIT` on the preview first, because every k6 student comes from your one address.
+
+## Animations
+
+The opening (on the login page, once per browser session, with Skip and Replay) and the character pop-ups live in `components/anim/`. Supplied character artwork and dialogue are used by the shared `public/anim/experience.js` runtime; `components/anim/popups.tsx` manages its queue. The display font is Bangers (OFL, `public/anim/OFL.txt`).
+
+Preview page with made-up events: `/anim-preview` under `npm run dev`. In a production build it is off unless `ANIM_PREVIEW=1`.
+
+To switch the animations off, remove `<Intro />` from `app/login/page.tsx` and `<AppCues />` from `components/shell.tsx`.
+
+## Safwan's 2D animation enhancement
+
+Open `START-DEMO.html` after extracting the project. This opens
+`public/anim/index.html`, a standalone demo with sample mission states and points.
+It does **not** need Node, PostgreSQL, access to the team database, or external APIs.
+The demo opens with the cinematic intro automatically. Click the pink door,
+then start/submit/approve a sample mission or use the Manga Dev-Tools buttons.
+
+For an HTTP preview during development, visit `http://localhost:3000/anim/index.html`.
+Do not visit the database-dependent root URL until the normal environment has been configured.
+The original `/anim-preview` route remains available with the normal database setup.
+
+The real login page and existing student cue hooks use the shared animation
+runtime in `public/anim/experience.js`, its scoped stylesheet, and
+`components/anim/experience.ts`. The supplied images are used directly;
+no 3D character modelling or alternate mascots. The existing database,
+migrations, API routes, authentication, scoring, timers, operator controls,
+mentor grading and certificate code were not changed by this enhancement.
+The offline demo is not a production event interface, and its sample approvals and
+points never write to the database. Obtain all artwork and music permissions before public use.
+
+### Audio and extra reactions
+The opening track is `public/anim/intro-theme.mp3`; the softly looping
+signed-in soundtrack is `public/anim/chill.mp3`. Both attempt automatic playback,
+with a first-click/keypress fallback for browsers that block it. The same
+on/off setting is remembered for both tracks in local storage. A small floating
+music switch on authenticated screens controls playback; logout stops the track.
+The public projector, login and share/verify pages never play the background track.
+An intro can still be skipped. There is no forced audio if the user has muted it.
+
+The existing events now also trigger Shizuka's welcome guidance, a session start,
+badge awards, announcements, theme selection, help requests/resolution, check-in
+and mission closure. These cues read existing state, never change it.
+To inspect the reactions, open `/anim-preview` with the development server running. To test reactions directly on the real signed-in Home screen, use `/?animtest=1` in development. This panel previews the animation without writing event data and is absent in production. The opening plays once on the login page per tab; use a fresh incognito window or the Replay intro button to repeat it. The chill track has had the silent lead-in/out removed for more immediate playback.
+
+For dependency-free checks (Node 24 recommended), run:
+```bash
+node scripts/test-animation-offline.cjs
+node scripts/test-cue-events.cjs
+```
+
+To integrate, review the changes on a separate branch. Run npm install,
+npm run typecheck, npm test, npm run build and the existing end-to-end tests
+with a throwaway test database before merging. The current editing environment
+could not install uncached npm dependencies or open the local browser preview;
+production integration and rendered visual checks remain to be done.
