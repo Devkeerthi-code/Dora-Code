@@ -21,6 +21,17 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("database", () => {
   });
   afterAll(() => sql.end());
 
+  it("a background job runs once per period, however many servers ask at the same moment", async () => {
+    const { claim } = await import("@/lib/ticks");
+    await sql`delete from rate_limits where key like 'tick:%'`;
+    const first = await Promise.all(Array.from({ length: 8 }, () => claim("grade")));
+    expect(first.filter(Boolean)).toHaveLength(1);
+    expect(await claim("grade")).toBe(false); // still the same minute
+    expect(await claim("sync")).toBe(true); // jobs keep their own turns
+    await sql`update rate_limits set window_start = now() - interval '2 minutes' where key = 'tick:grade'`;
+    expect(await claim("grade")).toBe(true); // next minute
+  });
+
   const submit = async (user: string, attempt: number, secondsAgo: number, approved = true) => {
     const [s] = await sql`insert into submissions(task_id, user_id, answers, first_submitted_at) values (${task}, ${user}, '{"a":"private work"}', now() - make_interval(secs => ${secondsAgo})) returning id`;
     await sql`insert into gradings(submission_id, submission_version, attempt, creativity, notes, approved_at) values (${s.id}, 1, ${attempt}, 0.5, 'staff only', ${approved ? sql`now()` : null})`;

@@ -1,5 +1,6 @@
 import { allowed, getActor } from "@/lib/auth";
 import { join, lastSignal, type Signal } from "@/lib/realtime";
+import { runDueJobs } from "@/lib/ticks";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -24,6 +25,7 @@ export async function GET(req: Request) {
       req.signal.addEventListener("abort", stop);
       if (req.signal.aborted) return stop();
       write(`retry: 2000\n\ndata: ${JSON.stringify({ type: "hello", v: lastSignal() })}\n\n`);
+      void runDueJobs(); // the stream stays open for minutes, so the jobs run alongside it rather than after it
     },
     cancel() { stop(); },
   });

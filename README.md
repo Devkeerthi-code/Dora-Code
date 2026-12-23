@@ -86,12 +86,7 @@ With Resend: `SMTP_PASS` is your Resend API key, and `SMTP_FROM` must be an addr
 3. Set `CRON_SECRET` to a long random text (`openssl rand -hex 32`).
 4. Deploy.
 
-**Cron.** `vercel.json` asks Vercel to call the sheet sync every 2 minutes and the grading queue every minute. Vercel's free Hobby plan only allows daily crons, and the deploy fails with these. Either use Vercel Pro, or delete the `crons` block and use a free external cron (for example cron-job.org) to call these two addresses with the header `Authorization: Bearer <CRON_SECRET>`:
-
-- `GET https://<your site>/api/cron/sync-registrations` every 2 minutes
-- `GET https://<your site>/api/cron/grade` every minute
-
-The grading cron is a safety net: grading already starts the moment a student submits, and missions close when their timer ends. Without it, a failed grading call waits until the next submission or until the operator presses **Run the grading queue** on the Task pocket.
+**Background jobs.** Missions close on their timer, the grading queue is retried and the leaderboard refreshed every minute, and the Google Form is synced every 2 minutes. These run by themselves while people use the site: requests from students and the big screen start them, and each job runs at most once per period across all servers (`lib/ticks.ts`). So it works on Vercel's free Hobby plan, whose scheduled jobs run only once a day. `vercel.json` keeps a daily run of each as a backup. If the site has no visitors at all, nothing runs; before the event press **Sync now** on the operator page to pull late sign-ups.
 
 ### 8. Before the event
 

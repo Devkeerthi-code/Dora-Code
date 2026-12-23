@@ -1,7 +1,7 @@
 {
   "regions": ["sin1"],
   "crons": [
-    { "path": "/api/cron/sync-registrations", "schedule": "*/2 * * * *" },
-    { "path": "/api/cron/grade", "schedule": "* * * * *" }
+    { "path": "/api/cron/sync-registrations", "schedule": "0 3 * * *" },
+    { "path": "/api/cron/grade", "schedule": "30 3 * * *" }
   ]
 }
