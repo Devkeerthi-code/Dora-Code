@@ -8,7 +8,7 @@ let clock=0, seq=0, jobs=new Map(), reduced=false;
 function schedule(fn,ms){const id=++seq;jobs.set(id,{fn,at:clock+ms});return id;}
 function advance(ms){const until=clock+ms;while(true){const next=[...jobs.entries()].filter(([,v])=>v.at<=until).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;jobs.delete(next[0]);clock=next[1].at;next[1].fn();}clock=until;}
 class Element {
-  constructor(){this.children=[];this.style={};this.dataset={};this.innerHTML="";this.textContent="";this.attrs={};this.listeners={};this.hidden=false;this.classList={add(){},toggle(){}};this.isConnected=true;this.q=new Map();}
+  constructor(){this.children=[];this.style={};this.dataset={};this.innerHTML="";this.textContent="";this.attrs={};this.listeners={};this.hidden=false;this.classList={add(){},toggle(c,on){this[c]=on;}};this.isConnected=true;this.q=new Map();}
   setAttribute(k,v){this.attrs[k]=v;}
   append(e){this.children.push(e);e.parent=this;}
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);this.isConnected=false;}
@@ -39,7 +39,7 @@ console.log("PASS: timeline phases, door, skip, reduced motion, all 19 cue asset
   let block = true;
   class FakeAudio {
     constructor(src) { this.src = src; this.paused = true; this.currentTime = 0; this.listeners = {}; tracks.push(this); }
-    play() { if (block) return Promise.reject(new Error("autoplay denied")); this.paused = false; return Promise.resolve(); }
+    play() { if (block) return Promise.reject(Object.assign(new Error("autoplay denied"), { name: "NotAllowedError" })); this.paused = false; return Promise.resolve(); }
     pause() { this.paused = true; }
     load() {}
     removeAttribute(name) { delete this[name]; }
@@ -62,10 +62,13 @@ console.log("PASS: timeline phases, door, skip, reduced motion, all 19 cue asset
   assert.equal(button.attrs["aria-pressed"],"false");
   assert.equal(song.paused,true);
   assert(song.src.endsWith("intro-theme.mp3"));
+  const hint = stage.querySelector(".dc-sound-hint");
+  assert.equal(hint.classList["dc-show"],true); // blocked autoplay shows the tap prompt
   block = false;
   gesture();
   await flush();
   assert.equal(button.attrs["aria-pressed"],"true");
+  assert.equal(hint.classList["dc-show"],false); // the tap started the music, so the prompt fades out
   assert.equal(song.paused,false);
   button.click();
   assert.equal(song.paused,true);
@@ -117,5 +120,5 @@ console.log("PASS: timeline phases, door, skip, reduced motion, all 19 cue asset
   block=false; gesture(); await flush(); advance(750);
   assert(!blockedSong.paused); assert.equal(blockedSong.volume,.32);
   removeBlocked();
-  console.log("PASS: autoplay fallback on first interaction, manual play/mute, intro fade, skip cleanup, replay and shared preference; looping background and fade-in.");
+  console.log("PASS: autoplay fallback on first interaction, tap prompt, manual play/mute, intro fade, skip cleanup, replay and shared preference; looping background and fade-in.");
 })().catch(error => { console.error(error); process.exitCode = 1; });

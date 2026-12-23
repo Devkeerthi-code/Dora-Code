@@ -49,10 +49,10 @@ export function TimelinePanel({ items }: { items: TimelineItem[] }) {
     <Dialog open={edit !== null} onOpenChange={() => setEdit(null)} title={edit === "new" ? "Add to the timeline" : "Edit timeline"}>{edit !== null && <TimelineForm item={edit === "new" ? null : edit} close={() => setEdit(null)} />}</Dialog></Card>;
 }
 
-type HelpRow = { id: string; status: string; name: string; seat: string; issue: string; task: string | null; volunteer: string | null; created_at: string; tip: string };
+type HelpRow = { id: string; status: string; name: string; seat: string; issue: string; task: string | null; volunteer: string | null; created_at: string; tip: string; notes: string; claimed_by: string | null };
 const TIPS = ["Read the error out loud. The last line usually says what's needed.", "Try closing the tool and opening it again.", "Open “Beginner help” on the mission and copy the starter prompt.", "Paste the error into Ask Doraemon and tap “Show me the steps”."];
-export function HelpQueue({ rows, now }: { rows: HelpRow[]; now: number }) {
-  const [skew] = useState(() => now - Date.now()), done = useDone(), [tip, setTip] = useState<Record<string, string>>({});
+export function HelpQueue({ rows, now, me }: { rows: HelpRow[]; now: number; me: string }) {
+  const [skew] = useState(() => now - Date.now()), done = useDone(), [tip, setTip] = useState<Record<string, string>>({}), [notes, setNotes] = useState<Record<string, string>>({});
   // The first draw uses the server's time so it matches the server's HTML exactly; the live clock takes over after.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -62,7 +62,10 @@ export function HelpQueue({ rows, now }: { rows: HelpRow[]; now: number }) {
     return <li key={r.id} data-testid="help-row" data-late={late} className={cn("grid gap-3 rounded-card border-3 bg-card p-4 md:grid-cols-[1fr_auto]", late === "red" ? "border-accent" : late === "orange" ? "border-[#E07B00]" : "border-line")}>
       <div><p className="font-heading text-2xl font-bold">Seat {r.seat} <span className="text-lg">{r.name}</span></p><p>{r.issue}{r.task && `, on ${r.task}`}</p><p className="font-bold tabular-nums" suppressHydrationWarning>{late === "red" ? "Very late: " : late === "orange" ? "Getting late: " : ""}waiting {Math.floor(s / 60)} min {s % 60} s{r.volunteer && `. ${r.volunteer} is on it`}</p>{r.tip && <p className="text-sm">Tip sent: {r.tip}</p>}</div>
       <div className="grid content-start gap-2"><div className="flex flex-wrap gap-2">{r.status === "waiting" && <ActButton act={() => handleTicket({ id: r.id, what: "claim" })} done={done()}>I&apos;m on it</ActButton>}<ActButton variant="outline" act={() => handleTicket({ id: r.id, what: "resolve" })} done={done()}>Resolved</ActButton></div>
-        <div className="flex gap-2"><Select aria-label="Doraemon tip" className="max-w-64" value={tip[r.id] ?? TIPS[0]} onChange={(e) => setTip({ ...tip, [r.id]: e.target.value })}>{TIPS.map((t) => <option key={t}>{t}</option>)}</Select><ActButton size="sm" variant="bell" act={() => handleTicket({ id: r.id, what: "tip", tip: tip[r.id] ?? TIPS[0] })} done={done()}>Send Doraemon tip</ActButton></div></div></li>; })}</ul>;
+        <div className="flex gap-2"><Select aria-label="Doraemon tip" className="max-w-64" value={tip[r.id] ?? TIPS[0]} onChange={(e) => setTip({ ...tip, [r.id]: e.target.value })}>{TIPS.map((t) => <option key={t}>{t}</option>)}</Select><ActButton size="sm" variant="bell" act={() => handleTicket({ id: r.id, what: "tip", tip: tip[r.id] ?? TIPS[0] })} done={done()}>Send Doraemon tip</ActButton></div></div>
+      {r.status === "claimed" && r.claimed_by === me ? <div className="grid gap-2 md:col-span-2"><Field label="Your notes for this student" help="The student sees these on their help card. Save as often as you like.">{(f) => <Textarea {...f} data-testid="help-notes" maxLength={1000} value={notes[r.id] ?? r.notes} onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} placeholder="What you checked, what to try next, links..." />}</Field>
+        <div><ActButton size="sm" act={() => handleTicket({ id: r.id, what: "note", note: notes[r.id] ?? r.notes })} done={done("Notes saved ✓")}>Save notes</ActButton></div></div>
+        : r.notes && <p className="whitespace-pre-wrap md:col-span-2"><strong>Notes from {r.volunteer ?? "the helper"}:</strong> {r.notes}</p>}</li>; })}</ul>;
 }
 
 export type Person = { id: string; name: string; email: string; usn: string; total: number; unlocks: string[] };

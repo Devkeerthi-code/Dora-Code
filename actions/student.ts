@@ -52,7 +52,13 @@ export const cancelTicket = action("student", z.object({}), async (_, actor) => 
   await sql`update help_tickets set status = 'cancelled', closed_at = now() where user_id = ${actor.id} and status in ('waiting','claimed')`;
   await queueMoved([actor.id]);
 });
-export const handleTicket = action("staff", z.object({ id: z.uuid(), what: z.enum(["claim", "resolve", "tip"]), tip: z.string().trim().max(300).optional() }), async ({ id, what, tip }, actor) => {
+export const handleTicket = action("staff", z.object({ id: z.uuid(), what: z.enum(["claim", "resolve", "tip", "note"]), tip: z.string().trim().max(300).optional(), note: z.string().trim().max(1000, "Keep notes under 1000 characters.").optional() }), async ({ id, what, tip, note }, actor) => {
+  if (what === "note") {
+    // Only the person who said "I'm on it" writes the notes.
+    const [t] = await sql`update help_tickets set notes = ${note ?? ""} where id = ${id} and status = 'claimed' and claimed_by = ${actor.id} returning user_id`;
+    if (!t) throw new Friendly("Only the person helping this student can write notes, while the request is open.");
+    return void await queueMoved([t.user_id]);
+  }
   const rows = what === "claim" ? await sql`update help_tickets set status = 'claimed', claimed_by = ${actor.id}, claimed_at = now() where id = ${id} and status = 'waiting' returning user_id`
     : what === "resolve" ? await sql`update help_tickets set status = 'resolved', closed_at = now(), claimed_by = coalesce(claimed_by, ${actor.id}) where id = ${id} and status in ('waiting','claimed') returning user_id`
     : await sql`update help_tickets set tip = ${tip || ""} where id = ${id} and status in ('waiting','claimed') returning user_id`;

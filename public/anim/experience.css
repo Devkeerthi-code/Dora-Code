@@ -156,3 +156,8 @@
 .dc-cue-session .dc-toast-burst,.dc-cue-guide .dc-toast-burst,.dc-cue-badge .dc-toast-burst,.dc-cue-help .dc-toast-burst{background:#f3a9ce}
 .dc-cue-announcement .dc-toast-burst,.dc-cue-theme .dc-toast-burst{background:#81dca5}
 .dc-cue-helped .dc-toast-burst,.dc-cue-approved .dc-toast-burst,.dc-cue-checkin .dc-toast-burst{background:#ffda55}
+/* Shown only when the browser blocks autoplay; any tap starts the music (existing behaviour) and fades it out. */
+.dc-sound-hint{position:absolute;left:50%;bottom:22px;z-index:30;transform:translateX(-50%);pointer-events:none;white-space:nowrap;font:700 14px/1 DCNunito,system-ui,sans-serif;color:var(--dc-ink);background:#fffdf4;border:2px solid var(--dc-ink);border-radius:999px;padding:9px 16px;box-shadow:3px 3px 0 var(--dc-ink);opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s}
+.dc-sound-hint.dc-show{opacity:1;visibility:visible;transition:opacity .6s ease;animation:dc-hint-glow 2.4s ease-in-out infinite}
+@keyframes dc-hint-glow{0%,100%{box-shadow:3px 3px 0 var(--dc-ink),0 0 0 0 #ffd32b00}50%{box-shadow:3px 3px 0 var(--dc-ink),0 0 18px 5px #ffd32bcc}}
+@media(max-width:640px){.dc-sound-hint{bottom:72px;font-size:13px}}

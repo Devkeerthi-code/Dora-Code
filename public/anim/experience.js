@@ -39,9 +39,9 @@
     musicPreference = value;
     try { localStorage.setItem(MUSIC_KEY, value ? "on" : "off"); } catch {}
   };
-  function musicControl(button, source, volume, loop) {
+  function musicControl(button, source, volume, loop, onBlocked) {
     const track = typeof Audio === "function" ? new Audio(source) : null;
-    let wanted = readMusicPreference(), playing = false, pending = false, disposed = false, leaving = false, attempt = 0, ramps = [];
+    let wanted = readMusicPreference(), playing = false, pending = false, disposed = false, leaving = false, attempt = 0, ramps = [], blocked = false;
     if (track) { track.preload = "auto"; track.loop = loop; track.volume = volume; }
     const paint = () => {
       const label = playing ? "Mute music" : wanted ? "Start music" : "Unmute music";
@@ -49,6 +49,7 @@
       button.setAttribute("aria-label", label);
       button.setAttribute("aria-pressed", String(playing));
       button.title = wanted && !playing ? "Music is enabled. Tap anywhere to start, or use this button." : label;
+      onBlocked?.(blocked && wanted && !playing); // only while the browser is holding back music the viewer wants
     };
     function cancelRamp() { ramps.forEach(clearTimeout); ramps = []; }
     function ramp(from, to, ms, done) {
@@ -71,18 +72,19 @@
       const id = ++attempt; pending = true;
       // Soft fade into the looping background rather than a sudden jump.
       track.volume = loop ? volume * .65 : volume;
-      const denied = () => {
+      const denied = error => {
         if (disposed || id !== attempt) return;
+        blocked = error?.name === "NotAllowedError"; // autoplay refused, not a missing file
         pending = false; playing = false; paint();
       };
       try {
         Promise.resolve(track.play()).then(() => {
           if (disposed || leaving || !wanted) { track.pause(); return; }
           if (id !== attempt) return;
-          pending = false; playing = true; paint();
+          pending = false; playing = true; blocked = false; paint();
           if (loop) ramp(track.volume, volume, 250);
         }).catch(denied);
-      } catch { denied(); }
+      } catch (error) { denied(error); }
     }
     function toggle() {
       if (disposed || leaving) return;
@@ -182,11 +184,13 @@
       <div class="dc-warp"></div>
       <div class="dc-episode-progress" aria-hidden="true"><span></span></div>
       <button class="dc-sound" type="button" aria-pressed="false">♫ Play music</button>
+      <div class="dc-sound-hint" aria-hidden="true">Tap to experience with sound ♫</div>
     `;
     host.append(stage);
     let finished = false, entering = false, audio, timers = [];
     const soundButton = stage.querySelector(".dc-sound");
-    const music = musicControl(soundButton, window.DORA_INLINE_MUSIC || new URL("intro-theme.mp3", base).href, .45, false);
+    const soundHint = stage.querySelector(".dc-sound-hint");
+    const music = musicControl(soundButton, window.DORA_INLINE_MUSIC || new URL("intro-theme.mp3", base).href, .45, false, show => soundHint?.classList.toggle("dc-show", show));
     const later = (fn, ms) => { const t = setTimeout(() => { if (!finished) fn(); }, ms); timers.push(t); };
     const note = (freq, delay = 0, duration = .13) => {
       if (!music.playing()) return;

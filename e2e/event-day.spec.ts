@@ -146,6 +146,9 @@ test("“I'm stuck” reaches the queue, and the answer comes back live", async 
   await expect(student.getByTestId("ticket")).toContainText("is on the way");
   await operator.getByRole("button", { name: "Send Doraemon tip" }).click();
   await expect(student.getByTestId("ticket")).toContainText("Doraemon tip");
+  await operator.getByTestId("help-notes").fill("Check the repo link has https:// in front.");
+  await operator.getByRole("button", { name: "Save notes" }).click();
+  await expect(student.getByTestId("ticket")).toContainText("Check the repo link has https:// in front.");
   await operator.getByRole("button", { name: "Resolved" }).click();
   await expect(student.getByTestId("ticket")).toHaveCount(0);
 });

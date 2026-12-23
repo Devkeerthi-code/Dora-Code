@@ -17,7 +17,7 @@ export type EventState = {
 };
 export type MySubmission = { task_id: string; answers: Answers; version: number; submitted_at: string; status: "submitted" | "graded"; feedback: string; points: number | null };
 export type MyBadge = { key: string; name: string; line: string; icon: string; image: string; variant: string; seen: boolean };
-export type Ticket = { id: string; task_id: string | null; issue: string; seat: string; status: "waiting" | "claimed" | "resolved" | "cancelled"; tip: string; volunteer: string | null; position: number };
+export type Ticket = { id: string; task_id: string | null; issue: string; seat: string; status: "waiting" | "claimed" | "resolved" | "cancelled"; tip: string; notes: string; volunteer: string | null; position: number };
 export type Me = {
   id: string; name: string; nickname: string; avatar: string; role: User["role"]; is_volunteer: boolean; seat: string; total: number; rank: number | null;
   submissions: MySubmission[]; badges: MyBadge[]; spins: { task_id: string; theme: string }[]; twists_done: string[]; ticket: Ticket | null;
@@ -66,14 +66,14 @@ export async function getMe(u: User): Promise<Me> {
     (select coalesce(json_agg(twist_id),'[]') from twist_completions) twists_done,
     (select coalesce(json_agg(step),'[]') from finale_unlocks) unlocks,
     exists(select 1 from feedback_responses) gave_feedback, exists(select 1 from checkins) checked_in,
-    (select row_to_json(t) from (select id, task_id, issue, seat, status, tip, claimed_by, created_at from help_tickets
+    (select row_to_json(t) from (select id, task_id, issue, seat, status, tip, notes, claimed_by, created_at from help_tickets
        where status in ('waiting','claimed') or (status = 'resolved' and closed_at > now() - interval '3 minutes') order by created_at desc limit 1) t) ticket`);
   let ticket: Ticket | null = null;
   if (r.ticket) {
     // Queue position and the volunteer's name need other people's rows, so only those two values are read as the server.
     const [q] = await sql`select (select count(*)::int from help_tickets where status='waiting' and created_at <= ${r.ticket.created_at}) position,
       (select name from users where id = ${r.ticket.claimed_by}) volunteer`;
-    ticket = { id: r.ticket.id, task_id: r.ticket.task_id, issue: r.ticket.issue, seat: r.ticket.seat, status: r.ticket.status, tip: r.ticket.tip, ...q } as Ticket;
+    ticket = { id: r.ticket.id, task_id: r.ticket.task_id, issue: r.ticket.issue, seat: r.ticket.seat, status: r.ticket.status, tip: r.ticket.tip, notes: r.ticket.notes ?? "", ...q } as Ticket;
   }
   return { id: u.id, name: u.name, nickname: u.nickname, avatar: u.avatar, role: u.role, is_volunteer: u.is_volunteer, seat: u.seat,
     total: r.total, rank: r.rank, submissions: r.submissions, badges: r.badges, spins: r.spins, twists_done: r.twists_done, ticket,
